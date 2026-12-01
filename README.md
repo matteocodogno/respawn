@@ -303,7 +303,9 @@ The look of a presentation is set in layers, each one loaded after the previous:
    - `clean`: calm slate background, one sans-serif family, straight titles, soft shadows;
    - `welld`: the WellD brand identity (red, violet and teal on the brand's dark background,
      Ubuntu and Noto Serif, the logo on the cover and in the footer, module openers in a
-     full brand colour). Use `brand: welld.ch` for the footer.
+     lit brand gradient). It moves: brand-colour glows drift behind the slides, titles rise
+     over a growing gradient line, frosted cards lift in one after the other, the cover's
+     swoosh draws itself. Use `brand: welld.ch` for the footer.
 
    A presentation can have its own: `theme: acme` loads `assets/themes/acme.css`. Copy
    [`assets/themes/clean.css`](assets/themes/clean.css) to start one; a theme can live in
