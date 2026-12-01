@@ -29,6 +29,9 @@ review them, diff them and ship them like code.
 - **Themes**: the comic-book look by default, `clean` for calmer rooms, or your own theme
   as one CSS file of design tokens.
 
+**Website: [matteocodogno.github.io/respawn](https://matteocodogno.github.io/respawn/)**, with a
+one-minute animated tour.
+
 respawn started as the slide system of the [AI4Dev](https://ai4dev.dev) course and is a fork
 of David Gageot's [demoit](https://github.com/dgageot/demoit).
 
@@ -348,6 +351,10 @@ deck's own favicon (`assets/favicon.ico`) is the heart; a presentation replaces 
 go test ./...
 go run ./cmd/respawn serve --dir examples/showcase --dev
 ```
+
+The website is `site/` (plain HTML, CSS and JS, no build step); every push to `main` that
+touches it publishes it to GitHub Pages. Open `site/index.html?t=30` to look at the hero
+animation at second 30.
 
 Releases: push a `v*` tag. The release workflow builds macOS and Linux binaries, publishes
 them, and updates `Formula/respawn.rb`.

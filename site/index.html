@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>respawn · comic-book slide decks as code</title>
+  <meta name="description" content="Write slide decks in Markdown, present them with live terminals, and run the room with polls, questions and a live quiz. One binary.">
+  <meta name="theme-color" content="#1c0b26">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="img/respawn-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/respawn-app-icon-180.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="respawn · comic-book slide decks as code">
+  <meta property="og:description" content="Markdown slides, live terminals, a room that follows along, and a live quiz. One binary.">
+  <meta property="og:url" content="https://matteocodogno.github.io/respawn/">
+  <meta property="og:image" content="https://matteocodogno.github.io/respawn/img/respawn-social.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="fonts/bangers-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#" aria-label="respawn, back to top"><img src="img/respawn-logo-dark.svg" alt="respawn"></a>
+    <nav aria-label="Sections">
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#room">The room</a>
+      <a href="#install">Install</a>
+      <a class="gh" href="https://github.com/matteocodogno/respawn">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <span class="kicker y">Slides are code_</span>
+      <h1>Slide decks <span class="w">as code.</span><br>With an extra life. <span class="scrib">commit before you present!</span></h1>
+      <p class="lead">Write your talk in <b>Markdown</b>, keep it in <b>git</b>, present it with <b>live terminals</b> on the slides, and run the room with <b>polls, questions and a live quiz</b> on everybody's phone. One binary, nothing else to install.</p>
+      <div class="ctas">
+        <a class="btn" href="#install">Press start →</a>
+        <button class="copy" type="button" data-copy="brew install matteocodogno/respawn/respawn"><span>$ brew install matteocodogno/respawn/respawn</span><em>copy</em></button>
+      </div>
+
+      <div class="player" data-player tabindex="-1">
+        <div class="screen-wrap" role="img" aria-label="Animation: from a talk that is game over (slide files named FINAL_v2, alt-tabbing to a tiny terminal, a room on their phones) to respawn: slides written in Markdown, reviewed in git, several decks from one source, live terminals, a room that follows on their phones, a live quiz, presenter tools, and the three commands to start.">
+          <div class="stage"></div>
+          <noscript><img src="img/slides/cover.jpg" alt="" style="width:100%;height:100%;object-fit:cover"></noscript>
+        </div>
+        <div class="pl-bar-wrap">
+          <button class="pl-play" type="button" aria-label="Play"></button>
+          <div class="pl-track" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuenow="0"><div class="pl-bar"></div></div>
+          <div class="pl-time">0:00 / 0:57</div>
+        </div>
+        <div class="pl-chapters" aria-label="Chapters"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="why">
+    <div class="wrap">
+      <span class="kicker m rv">The problem_</span>
+      <h2 class="rv">Most talks are <em>game over</em> before they start.</h2>
+      <p class="intro rv">The deck is a binary file nobody can review, the demo is in another window, and the room is on its phones. respawn gives each of these an extra life.</p>
+      <div class="versus">
+        <div class="panel over rv">
+          <span class="badge">GAME OVER</span>
+          <h3>Without</h3>
+          <ul>
+            <li><span><b>talk_FINAL_v2_fixed.pptx</b>: which one is the real one? No diff, no review, no history.</span></li>
+            <li><span>The demo means alt-tab, a terminal in 11-point type, and <i>"can you zoom in?"</i></span></li>
+            <li><span>A short talk and a full-day workshop are two copies that drift apart.</span></li>
+            <li><span>The room listens, or doesn't. Questions wait for the end and never come.</span></li>
+          </ul>
+        </div>
+        <div class="panel up rv" style="--d:1">
+          <span class="badge">1UP</span>
+          <h3>With respawn</h3>
+          <ul>
+            <li><span>Markdown files in a git repository: diff them, review them in a PR, ship them like code.</span></li>
+            <li><span>Lab slides open a <b>live terminal</b> in the talk's workspace, with the slide's commands already in its history.</span></li>
+            <li><span><code>decks:</code> and <code>variants:</code> build the talk and the workshop from the same slides.</span></li>
+            <li><span>The room joins with a code or a QR: it follows your slide, answers polls, asks questions, plays the quiz.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="how">
+    <div class="wrap">
+      <span class="kicker rv">How it works_</span>
+      <h2 class="rv">Write. Serve. <em>Run the room.</em></h2>
+      <p class="intro rv">A presentation is a folder: <code>respawn.yaml</code>, a <code>slides/</code> folder of Markdown files read in name order, and a workspace for the terminals.</p>
+      <div class="steps">
+        <article class="step rv">
+          <header><b>1</b><h3>Write it in Markdown</h3></header>
+          <p>A YAML header, then the body. Components are fenced blocks: cards, steps, flows, stats, bars, code, Mermaid, reveals, a quiz.</p>
+<pre><span class="tok-d">---</span>
+<span class="tok-k">title</span>: <span class="tok-v">Run the room</span>
+<span class="tok-k">kicker</span>: <span class="tok-v">Live_</span>
+<span class="tok-k">decks</span>: <span class="tok-v">[workshop]</span>
+<span class="tok-k">notes</span>: <span class="tok-v">Ask who ran a quiz before.</span>
+<span class="tok-d">---</span>
+
+<span class="tok-f">::: cards cols=3</span>
+- <span class="tok-k">icon</span>: <span class="tok-v">bolt</span>
+  <span class="tok-k">title</span>: <span class="tok-v">Write in Markdown</span>
+<span class="tok-f">:::</span></pre>
+        </article>
+        <article class="step rv" style="--d:1">
+          <header><b>2</b><h3>Serve it</h3></header>
+          <p>One command. The deck reloads while you edit; <code>respawn build</code> checks every slide and points at the file and line of any error.</p>
+<pre><span class="tok-p">$</span> respawn new my-talk
+<span class="tok-p">$</span> cd my-talk
+<span class="tok-p">$</span> respawn serve --dev
+<span class="tok-d"># http://localhost:8888</span>
+
+<span class="tok-p">$</span> respawn build
+<span class="tok-d"># every deck, every error</span>
+<span class="tok-p">$</span> respawn pdf --from 3 --to 9</pre>
+        </article>
+        <article class="step rv" style="--d:2">
+          <header><b>3</b><h3>Run the room</h3></header>
+          <p>A read-only copy of the deck on your network, or anywhere through a Cloudflare Tunnel. People join with a code and never get ahead of you.</p>
+<pre><span class="tok-p">$</span> respawn serve workshop --audience
+<span class="tok-d"># the room joins on :8891</span>
+
+<span class="tok-p">$</span> respawn serve workshop --tunnel
+<span class="tok-d"># https://live.example.dev</span>
+
+<span class="tok-d"># in the deck: j = QR code</span>
+<span class="tok-d">#              q = poll</span></pre>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="features">
+    <div class="wrap">
+      <span class="kicker g rv">Loadout_</span>
+      <h2 class="rv">Everything in <em>one binary.</em></h2>
+      <p class="intro rv">No runtime, no plugins, no cloud account. <code>brew upgrade respawn</code> improves every presentation you have.</p>
+      <div class="features">
+        <article class="feat rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></div><h3>Markdown + components</h3><p>Cards, steps, flows, tables, bars, stats, code, commands, Mermaid, prompts, reveals, splash screens. Raw HTML when you need it.</p></article>
+        <article class="feat rv" style="--d:1;--c:var(--magenta)"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></div><h3>Many decks, one source</h3><p>A 20-minute talk and a full workshop share the same slides. <code>decks:</code> and <code>variants:</code> decide what goes where.</p></article>
+        <article class="feat rv" style="--d:2;--c:var(--green)"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M7 10l3 2-3 2M12 15h5"/></svg></div><h3>Live terminals</h3><p>Lab slides open a real shell in the presentation's workspace, with the slide's commands already in its history. Press <code>t</code> for full screen.</p></article>
+        <article class="feat rv" style="--c:var(--yellow)"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></div><h3>Presenter tools</h3><p>A speaker notes window with the previous and next slide, search, timers, coffee and lunch breaks, sticky notes, sound effects.</p></article>
+        <article class="feat rv" style="--d:1;--c:var(--cyan)"><div class="ic"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div><h3>The room</h3><p><code>--audience</code> serves a read-only copy on your network, <code>--tunnel</code> anywhere. Polls, questions, breaks and exercises on every phone.</p></article>
+        <article class="feat rv" style="--d:2;--c:var(--orange)"><div class="ic"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4a3 3 0 0 0 4 4M16 6h4a3 3 0 0 1-4 4M12 13v4M8 21h8M9 17h6"/></svg></div><h3>Live quiz</h3><p>Multiple choice on the slides, answered on the phones against the clock: points for speed, penalties, jokers and a leaderboard.</p></article>
+        <article class="feat rv" style="--c:var(--purple)"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-2 0-3 4 0 5-1.5S21 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="11" cy="7.5" r="1.2"/><circle cx="16" cy="8.5" r="1.2"/></svg></div><h3>Themes</h3><p>The comic-book look by default, <code>clean</code> for calmer rooms, or your own theme as one CSS file of design tokens. Plus a Halloween edition.</p></article>
+        <article class="feat rv" style="--d:1;--c:var(--magenta)"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg></div><h3>PDF export</h3><p>16:9, one slide per page, no margins, no print dialog. A picture of each slide as the browser shows it, or light selectable text.</p></article>
+        <article class="feat rv" style="--d:2;--c:var(--yellow)"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M10 8h.01M14 8h.01M10 11c1 1 3 1 4 0M8 14l-2 7M16 14l2 7"/></svg></div><h3>Characters</h3><p>Rigged SVG mascots that breathe, blink, follow the pointer and dance when you press <code>d</code>. Bring your own drawing.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="gallery" aria-label="Real slides">
+    <div class="wrap">
+      <span class="kicker y rv">Screenshots_</span>
+      <h2 class="rv">Real slides, <em>straight from the showcase.</em></h2>
+      <p class="intro rv"><code>respawn new my-talk</code> starts from this deck: read it, change it, present it.</p>
+    </div>
+    <div class="gallery">
+      <div class="reel">
+        <figure><img src="img/slides/cover.jpg" alt="The cover slide: RESPAWN in comic letters, with a Press start button" decoding="async"><figcaption><b>layout: cover</b> · scribbles and a press-start</figcaption></figure>
+        <figure><img src="img/slides/cards.jpg" alt="A slide with three cards: Write in Markdown, Real terminals, The room follows" decoding="async"><figcaption><b>::: cards</b> · icons, labels, text</figcaption></figure>
+        <figure><img src="img/slides/numbers.jpg" alt="A slide with a big 3x stat and horizontal bars" decoding="async"><figcaption><b>::: stat · ::: bars</b> · numbers speak</figcaption></figure>
+        <figure><img src="img/slides/module.jpg" alt="A module opener: 01 The basics" decoding="async"><figcaption><b>layout: module</b> · one accent per module</figcaption></figure>
+        <figure><img src="img/slides/code.jpg" alt="A slide with a Kotlin code block and a command" decoding="async"><figcaption><b>```kotlin · ```cmd</b> · code and commands</figcaption></figure>
+        <figure><img src="img/slides/diagram.jpg" alt="A slide with a Mermaid flow diagram" decoding="async"><figcaption><b>```mermaid</b> · diagrams</figcaption></figure>
+        <figure><img src="img/slides/statement.jpg" alt="A statement slide: Everything is a component until it is a statement" decoding="async"><figcaption><b>layout: statement</b> · one big sentence</figcaption></figure>
+        <figure><img src="img/slides/quiz.jpg" alt="A quiz slide waiting to start" decoding="async"><figcaption><b>::: quiz</b> · press Enter to start</figcaption></figure>
+        <figure aria-hidden="true"><img src="img/slides/cover.jpg" alt="" decoding="async"><figcaption><b>layout: cover</b> · scribbles and a press-start</figcaption></figure>
+        <figure aria-hidden="true"><img src="img/slides/cards.jpg" alt="" decoding="async"><figcaption><b>::: cards</b> · icons, labels, text</figcaption></figure>
+        <figure aria-hidden="true"><img src="img/slides/numbers.jpg" alt="" decoding="async"><figcaption><b>::: stat · ::: bars</b> · numbers speak</figcaption></figure>
+        <figure aria-hidden="true"><img src="img/slides/module.jpg" alt="" decoding="async"><figcaption><b>layout: module</b> · one accent per module</figcaption></figure>
+        <figure aria-hidden="true"><img src="img/slides/code.jpg" alt="" decoding="async"><figcaption><b>```kotlin · ```cmd</b> · code and commands</figcaption></figure>
+        <figure aria-hidden="true"><img src="img/slides/diagram.jpg" alt="" decoding="async"><figcaption><b>```mermaid</b> · diagrams</figcaption></figure>
+        <figure aria-hidden="true"><img src="img/slides/statement.jpg" alt="" decoding="async"><figcaption><b>layout: statement</b> · one big sentence</figcaption></figure>
+        <figure aria-hidden="true"><img src="img/slides/quiz.jpg" alt="" decoding="async"><figcaption><b>::: quiz</b> · press Enter to start</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="room">
+    <div class="wrap room-grid">
+      <div>
+        <span class="kicker m rv">Multiplayer_</span>
+        <h2 class="rv">The room <em>plays along.</em></h2>
+        <p class="intro rv">Everybody follows your slide on their phone. They never get ahead of you, and never see your notes or your terminals. Only your own computer drives the room.</p>
+        <ul class="room-list">
+          <li class="rv"><span class="k">j</span><div><h3>Join with a QR code</h3><p>A new session code each start; <code>--resume</code> keeps the room when you restart.</p></div></li>
+          <li class="rv"><span class="k">q</span><div><h3>Polls</h3><p>Ask, and watch the bars grow on the big screen.</p></div></li>
+          <li class="rv"><span class="k">a</span><div><h3>Questions</h3><p>The room sends questions whenever they come up; you answer when it suits the talk.</p></div></li>
+          <li class="rv"><span class="k">⏎</span><div><h3>Live quiz</h3><p>Enter starts the clock, Enter closes it, Enter shows the leaderboard, on the phones too.</p></div></li>
+          <li class="rv"><span class="k">c</span><div><h3>Breaks and exercises</h3><p>The coffee countdown and the exercise catalog reach every phone.</p></div></li>
+        </ul>
+      </div>
+      <div class="phones rv" aria-hidden="true">
+        <div class="ph"><span class="tag">QUIZ · 7 s</span><h4>Which separator splits the columns?</h4><div class="ans">A &nbsp;---</div><div class="ans">B &nbsp;+++</div><div class="ans">C &nbsp;:::</div><div class="ans">D &nbsp;|||</div></div>
+        <div class="ph"><span class="tag">LEADERBOARD</span><div class="ph-cd">#2</div><div class="lb"><span>1 · ada</span><em>2780</em></div><div class="lb"><span>2 · you</span><em>2410</em></div><div class="lb"><span>3 · grace</span><em>1990</em></div><div class="lb"><span>4 · alan</span><em>1460</em></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="keys">
+    <div class="wrap">
+      <span class="kicker rv">Controls_</span>
+      <h2 class="rv">One key <em>for everything.</em></h2>
+      <p class="intro rv">Press <code>?</code> in the deck for the full list.</p>
+      <div class="keys rv">
+        <div class="key"><kbd>→</kbd><span>next slide</span></div>
+        <div class="key"><kbd>s</kbd><span>speaker notes</span></div>
+        <div class="key"><kbd>/</kbd><span>search</span></div>
+        <div class="key"><kbd>t</kbd><span>terminal full screen</span></div>
+        <div class="key"><kbd>m</kbd><span>timer</span></div>
+        <div class="key"><kbd>c</kbd><span>coffee break</span></div>
+        <div class="key"><kbd>p</kbd><span>lunch break</span></div>
+        <div class="key"><kbd>n</kbd><span>sticky note</span></div>
+        <div class="key"><kbd>j</kbd><span>QR code to join</span></div>
+        <div class="key"><kbd>l</kbd><span>hold the room</span></div>
+        <div class="key"><kbd>q</kbd><span>poll</span></div>
+        <div class="key"><kbd>a</kbd><span>questions</span></div>
+        <div class="key"><kbd>k</kbd><span>leaderboard</span></div>
+        <div class="key"><kbd>x</kbd><span>exercise catalog</span></div>
+        <div class="key"><kbd>e</kbd><span>export to PDF</span></div>
+        <div class="key"><kbd>w</kbd><span>Halloween edition</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="install">
+    <div class="wrap">
+      <span class="kicker g rv">Install_</span>
+      <h2 class="rv">Ready, player one?</h2>
+      <div class="install">
+        <div class="term rv">
+          <div class="tb"><i></i><i></i><i></i></div>
+<pre><span class="c"># macOS and Linux, with Homebrew</span>
+<span class="pr">$ </span>brew tap matteocodogno/respawn https://github.com/matteocodogno/respawn
+<span class="pr">$ </span>brew install matteocodogno/respawn/respawn
+
+<span class="c"># or with Go 1.25+</span>
+<span class="pr">$ </span>go install github.com/matteocodogno/respawn/cmd/respawn@latest
+
+<span class="c"># your first deck</span>
+<span class="pr">$ </span>respawn new my-talk &amp;&amp; cd my-talk
+<span class="pr">$ </span>respawn serve --dev</pre>
+        </div>
+        <div class="notes rv" style="--d:1">
+          <h3>What else you might want</h3>
+          <p>The PDF export uses Chrome, Chromium, Brave or Edge (<code>RESPAWN_CHROME</code> picks one). <code>--tunnel</code> needs <code>cloudflared</code>.</p>
+          <h3>Where it comes from</h3>
+          <p>respawn started as the slide system of the <a href="https://ai4dev.dev">AI4Dev</a> course, and is a fork of David Gageot's <a href="https://github.com/dgageot/demoit">demoit</a>.</p>
+          <p><button class="copy" type="button" data-copy="brew install matteocodogno/respawn/respawn"><span>$ brew install matteocodogno/respawn/respawn</span><em>copy</em></button></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap">
+      <img class="rv" src="img/respawn-logo-dark.svg" alt="respawn">
+      <p class="rv">Your next talk gets an extra life. Write it like code, present it like a show.</p>
+      <div class="ctas rv">
+        <a class="btn" href="#install">Press start →</a>
+        <a class="btn alt" href="https://github.com/matteocodogno/respawn">Star on GitHub</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>respawn · Apache 2.0 · contains code from <a href="https://github.com/dgageot/demoit">demoit</a></span>
+    <span><a href="https://github.com/matteocodogno/respawn#readme">Documentation</a> · <a href="https://github.com/matteocodogno/respawn/releases">Releases</a></span>
+  </div>
+</footer>
+
+<script src="hero.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
