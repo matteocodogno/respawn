@@ -365,8 +365,8 @@ $ █</pre></div>
 
   scene('term', 31, 36, (lt, el) => {
     slide($('.lab', el), lt, 0, 0, 40, .45);
-    typeText($('.live-term pre', el), TERM.split('\n')[0], p(lt, .9, .9));
     const pre = $('.live-term pre', el);
+    if (lt < 1.9) typeText(pre, TERM.split('\n')[0], p(lt, .9, .9));
     const lines = TERM.split('\n');
     const shown = lt < 1.9 ? 1 : Math.min(lines.length, 1 + Math.floor((lt - 1.9) / .35) + 1);
     if (lt >= 1.9 && pre._shown !== shown) {
@@ -481,6 +481,57 @@ $ █</pre></div>
   }
   const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
+  let t = 0, playing = false, last = 0, userPaused = false, ended = false;
+
+  // ── sound: effects at fixed times, played as the time passes them ───────────
+  const CUES = [];
+  const at = (time, name) => CUES.push([time, name]);
+  const every = (a, b, step, name) => { for (let x = a; x < b; x += step) at(x, name); };
+  FILES.forEach((_, i) => at(.4 + i * .28, 'pop'));
+  at(2.3, 'stamp');
+  at(4.5, 'whoosh'); [1, 2, 3, 4].forEach(k => at(4.5 + k * .24, 'tick')); at(5.8, 'error');
+  at(6.1, 'pop'); at(6.5, 'pop');
+  at(9.35, 'gameover');
+  [10.52, 11.12, 11.74].forEach(x => at(x, 'count'));
+  at(12.4, 'levelup'); at(13.25, 'whoosh');
+  every(15.6, 20, .09, 'key');
+  Object.values(mdEvents).forEach(c => at(15.6 + 4.4 * (c / MD.length), 'pop'));
+  at(20.4, 'blip');
+  DIFF.forEach((_, i) => at(22.85 + i * .16, 'tick'));
+  at(24.3, 'whoosh'); at(25.1, 'stamp'); at(25.2, 'chime');
+  [0, 1, 2, 3, 4, 5].forEach(i => at(26.6 + i * .08, 'tick'));
+  at(27.6, 'whoosh'); at(28.8, 'pop'); at(28.95, 'pop'); at(29.3, 'blip');
+  every(31.9, 32.8, .08, 'key');
+  [32.9, 33.25].forEach(x => at(x, 'tick')); at(33.6, 'chime'); at(34.4, 'pop');
+  at(36.35, 'pop'); [36.9, 37.15, 37.4].forEach(x => at(x, 'whoosh'));
+  [38.4, 38.7, 39].forEach(x => at(x, 'tick')); at(40.3, 'pop'); at(41.85, 'chime');
+  [0, 1, 2, 3].forEach(i => at(43.1 + i * .12, 'pop'));
+  for (let n = 14; n >= 0; n--) at(43.6 + 1.8 * (1 - n / 15), 'tick');
+  at(45.5, 'correct'); at(46.2, 'levelup');
+  [0, 1, 2, 3].forEach(i => at(48.1 + i * .18, 'pop'));
+  every(51.9, 53.3, .07, 'key'); every(53.5, 54.4, .07, 'key'); every(54.6, 55.2, .07, 'key');
+  at(55.4, 'oneup'); at(55.9, 'start');
+  function cue(from, to) {
+    const sfx = window.respawnSfx;
+    if (!sfx || !sfx.on) return;
+    for (const [ct, name] of CUES) if (ct > from && ct <= to) sfx.play(name);
+  }
+
+  const sound = root.querySelector('.pl-sound');
+  const showSound = () => {
+    const on = !!(window.respawnSfx && window.respawnSfx.on);
+    sound.setAttribute('aria-pressed', on);
+    sound.querySelector('span').textContent = on ? 'Sound on' : 'Sound off';
+  };
+  if (window.respawnSfx) {
+    sound.addEventListener('click', () => {
+      window.respawnSfx.set(!window.respawnSfx.on);
+      showSound();
+      if (window.respawnSfx.on && !playing) { userPaused = false; play(); }
+    });
+    showSound();
+  } else sound.hidden = true;
+
   const btn = root.querySelector('.pl-play');
   const track = root.querySelector('.pl-track');
   const bar = root.querySelector('.pl-bar');
@@ -491,12 +542,13 @@ $ █</pre></div>
   const chapBtns = [...chaps.querySelectorAll('button')];
   track.setAttribute('aria-valuemax', D);
 
-  let t = 0, playing = false, last = 0, userPaused = false, ended = false;
   function frame(now) {
     if (!playing) return;
+    const prev = t;
     t = Math.min(D, t + (now - last) / 1000);
     last = now;
     render(t);
+    if (t - prev < .5) cue(prev, t);   // a long gap (a background tab) plays nothing
     if (t >= D) { pause(); ended = true; root.classList.add('ended'); return; }
     requestAnimationFrame(frame);
   }
@@ -519,7 +571,10 @@ $ █</pre></div>
     render(t);
   }
 
-  btn.addEventListener('click', () => { if (playing) { pause(); userPaused = true; } else { userPaused = false; play(); } });
+  btn.addEventListener('click', () => {
+    if (window.respawnSfx && window.respawnSfx.on) window.respawnSfx.play('blip');   // wakes the audio up on this click
+    if (playing) { pause(); userPaused = true; } else { userPaused = false; play(); }
+  });
   stage.addEventListener('click', () => btn.click());
   chaps.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
