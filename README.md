@@ -1,4 +1,9 @@
-# respawn
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="branding/respawn-logo-dark.svg">
+    <img src="branding/respawn-logo-light.svg" alt="respawn" width="440">
+  </picture>
+</h1>
 
 Comic-book slide decks as code: write them in Markdown, present them with live terminals,
 and run the room with polls, questions, breaks, exercises and a follow-along audience copy.
@@ -327,6 +332,15 @@ the deck) works over any theme.
 
 Any other built-in file (a script, the notes page) can still be replaced by a file at the
 same path in the presentation's `assets/`, for that presentation only.
+
+## Logo
+
+The logo is an extra life: a pixel heart with a play button, and `RESPAWN` with a 1UP
+badge. Every version is in [`branding/`](branding/) (full logo, wordmark, icon and app
+icon, for dark and light backgrounds and in one colour), with PNG icons and a social preview
+in `branding/png/`; [branding/README.md](branding/README.md) says which to use where. The
+deck's own favicon (`assets/favicon.ico`) is the heart; a presentation replaces it with an
+`assets/favicon.ico` of its own. `scripts/logo.py` builds all of them.
 
 ## Development
 
