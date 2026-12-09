@@ -172,7 +172,7 @@ func (s *Server) runtimeConfig(p *deck.Project, b *deck.Built) map[string]any {
 		strs = map[string]string{}
 	}
 	return map[string]any{
-		"ns": cfg.Namespace, "lang": cfg.Lang, "gif": cfg.Gif, "strings": strs,
+		"ns": cfg.Namespace, "lang": cfg.Lang, "gif": s.gif(cfg), "strings": strs,
 		"brand": cfg.Brand, "title": cfg.Title, "deck": b.Deck.Name, "label": labels[b.Deck.Name], "labels": labels,
 	}
 }
@@ -494,3 +494,22 @@ func (s *Server) Quiz(id string) *deck.Quiz { _, b := s.current(); return b.Quiz
 
 // QuizRules are the rules of the live quiz, from respawn.yaml.
 func (s *Server) QuizRules() deck.QuizConfig { p, _ := s.current(); return p.Config.Quiz }
+
+// gif is what "h" shows: gif in respawn.yaml, else the theme's own (images/themes/<theme>/h.*).
+func (s *Server) gif(cfg *deck.Config) string {
+	if cfg.Gif != "" {
+		return cfg.Gif
+	}
+	t := themeName(cfg)
+	if t == "" {
+		return ""
+	}
+	for _, ext := range []string{"svg", "gif", "webp", "png"} {
+		name := "images/themes/" + t + "/h." + ext
+		if f, err := s.assets.Open(name); err == nil {
+			f.Close()
+			return name
+		}
+	}
+	return ""
+}

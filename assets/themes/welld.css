@@ -481,3 +481,9 @@ table.tbl, .code { overflow: hidden; }
     #top::after, .slide.module::before, .kicker::before { animation: none; }
     .card { transition: none; }
 }
+
+/* "h": D writes code at his laptop (images/themes/welld/h.svg), in a clean frame */
+.corner-gif { width: calc(var(--u) * 32); border: calc(var(--u) * .08) solid rgba(255, 255, 255, .14); outline: 0; border-radius: calc(var(--u) * 1.2); overflow: hidden; background: var(--wd-dark); box-shadow: 0 calc(var(--u) * 1.2) calc(var(--u) * 4) rgba(0, 0, 0, .55); }
+.corner-gif.tl { transform: translate(-140%, -140%); } .corner-gif.tr { transform: translate(140%, -140%); }
+.corner-gif.bl { transform: translate(-140%, 140%); } .corner-gif.br { transform: translate(140%, 140%); }
+.corner-gif.tl.in, .corner-gif.tr.in, .corner-gif.bl.in, .corner-gif.br.in { transform: none; }

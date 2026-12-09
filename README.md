@@ -305,9 +305,12 @@ The look of a presentation is set in layers, each one loaded after the previous:
      Ubuntu and Noto Serif, the logo on the cover and in the footer, module openers in a
      lit brand gradient). It moves: brand-colour glows drift behind the slides, titles rise
      over a growing gradient line, frosted cards lift in one after the other, the cover's
-     swoosh draws itself. Use `brand: welld.ch` for the footer.
+     swoosh draws itself, and `h` shows D writing code at his laptop. Use `brand: welld.ch`
+     for the footer.
 
-   A presentation can have its own: `theme: acme` loads `assets/themes/acme.css`. Copy
+   A presentation can have its own: `theme: acme` loads `assets/themes/acme.css`. What `h`
+   shows comes from `gif:` in `respawn.yaml`, or else from the theme's
+   `images/themes/<theme>/h.svg` (or `.gif`, `.webp`, `.png`). Copy
    [`assets/themes/clean.css`](assets/themes/clean.css) to start one; a theme can live in
    its own repository and be copied into each presentation that uses it.
 3. **`assets/theme.css`** of the presentation, if it exists: small changes to the theme.
