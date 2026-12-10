@@ -68,6 +68,7 @@ Press `?` in the deck for every shortcut. The main ones:
 | `c` `p` | coffee / lunch break | `x` | exercise catalog |
 | `n` | sticky note | `a` | questions from the room |
 | `e` | export to PDF | `w` | Halloween edition |
+| `Shift+F` | full screen, across slides | `g` | click effect: shoot / spinner / nothing |
 
 | Command | What it does |
 | --- | --- |

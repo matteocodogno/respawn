@@ -2053,3 +2053,7 @@ rsp-character.dance { --blink: .3; }
 @keyframes spin-out { to { opacity: 0; margin-top: calc(var(--u) * -2.4); } }
 @keyframes spin-shimmer { from { background-position: 100% 0; } to { background-position: -150% 0; } }
 @media (prefers-reduced-motion: reduce) { .spin-line, .spin-line .sv, .spin-line.out { animation: none; } }
+
+/* ---------- Full screen (Shift+F): the page becomes a stage, the slides run in a frame ---------- */
+html.staged body > :not(.rsp-stage) { display: none !important; }
+.rsp-stage { position: fixed; inset: 0; width: 100vw; height: 100vh; border: 0; z-index: 2147483647; background: #000; }

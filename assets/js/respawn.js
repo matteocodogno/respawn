@@ -156,6 +156,44 @@ window.addEventListener('keydown', (e) => {
     }
 }, true);
 
+// ------------------------------------------------------------------ full screen
+// Shift+F: the whole screen, without the browser around it. Each slide is its own page, and
+// a browser leaves full screen when the page changes; so the page that goes full screen
+// becomes a stage that shows the slides in a frame, and the frame moves from slide to slide.
+// Leaving full screen (Shift+F again, or Esc) brings back the slide you are on.
+const STAGED = (() => { try { return window.self !== window.top && !!window.top.__rspStage; } catch { return false; } })();
+if (!THUMB) {
+    shortcuts.F = () => {
+        if (STAGED) { window.top.document.exitFullscreen().catch(() => {}); return; }
+        if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); return; }
+        const page = document.documentElement;
+        if (!page.requestFullscreen) { toast('<span class="ms">fullscreen</span> USE THE BROWSER\'S FULL SCREEN (⌃⌘F)'); return; }
+        page.requestFullscreen({ navigationUI: 'hide' }).then(() => {
+            window.__rspStage = true;
+            page.classList.add('staged');
+            const frame = document.createElement('iframe');
+            frame.className = 'rsp-stage';
+            frame.allow = 'fullscreen; clipboard-read; clipboard-write; microphone; camera';
+            frame.src = location.pathname + location.search;
+            frame.addEventListener('load', () => {
+                try {
+                    const w = frame.contentWindow;
+                    document.title = w.document.title;
+                    history.replaceState(null, '', w.location.pathname + w.location.search);
+                    w.focus();
+                } catch { /* another origin: nothing to follow */ }
+            });
+            document.body.appendChild(frame);
+            const back = () => {
+                if (document.fullscreenElement) return;
+                document.removeEventListener('fullscreenchange', back);
+                location.reload();   // the slide the frame was on (the address followed it)
+            };
+            document.addEventListener('fullscreenchange', back);
+        }).catch(() => toast('<span class="ms">fullscreen</span> USE THE BROWSER\'S FULL SCREEN (⌃⌘F)'));
+    };
+}
+
 const closeOverlays = () => {
     document.querySelectorAll('.ov.open').forEach((o) => o._close ? o._close() : o.classList.remove('open'));
 };
@@ -781,6 +819,7 @@ const help = el('div', 'ov help-ov', `
                 <dt>/ f</dt><dd>search the slides</dd>
                 <dt>s</dt><dd>speaker notes, every slide (a)</dd>
                 <dt>Esc</dt><dd>close what is open</dd>
+                <dt>F</dt><dd>full screen (Shift+F)</dd>
                 <dt>?</dt><dd>this help</dd>
             </dl></section>
             <section><h3>Teach</h3><dl>
