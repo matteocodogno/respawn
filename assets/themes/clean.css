@@ -12,6 +12,7 @@
 @font-face { font-family: 'Ubuntu'; font-weight: 700; font-display: block; src: url('/fonts/ubuntu-latin-700-normal.woff2') format('woff2'); }
 
 :root {
+    --rsp-click: none;            /* no shooting here: respawn.yaml click: or "g" bring it back */
     --ink: #0b1220;
     --night: #0f1726;
     --panel: #16213a;

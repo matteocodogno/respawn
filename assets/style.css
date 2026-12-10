@@ -15,6 +15,7 @@
 @font-face { font-family: 'Material Symbols Rounded'; font-weight: 100 700; font-display: block; src: url('/fonts/material-symbols-rounded.woff2') format('woff2'); }
 
 :root {
+    --rsp-click: shoot;           /* a click on a slide: shoot, spinner or none (themes and respawn.yaml change it) */
     --u: min(1vw, 1.77778vh);
 
     /* cheatsheet tokens */
@@ -1341,7 +1342,7 @@ html.thumb .foot, html.thumb .term-label { display: none; }
 .hole .cracks polyline { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .hole .cracks.ink polyline { stroke: var(--ink); stroke-width: 7; }
 .hole .cracks.hi polyline { stroke: var(--paper); stroke-width: 2.5; }
-.hole .rim { fill: #c9b8d6; stroke: var(--ink); stroke-width: 4.5; stroke-linejoin: round; }
+.hole .rim { fill: var(--muted); stroke: var(--ink); stroke-width: 4.5; stroke-linejoin: round; }
 .hole .core { fill: #07040a; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
 .hole .chip { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; }
 .hole.fade { opacity: 0; transition: opacity 2s ease-in; }
@@ -1514,6 +1515,7 @@ html.thumb .foot, html.thumb .term-label { display: none; }
 html.print .foot { display: flex; }
 html.print, html.print * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 html.print .wipe, html.print .holes { display: none; }
+html.thumb .spin-line { display: none; }
 
 /* ---------- Polls (q) ---------- */
 .poll-ov.open { background: rgba(7, 4, 10, .86); backdrop-filter: blur(3px); }
@@ -2021,3 +2023,33 @@ rsp-character.dance { --blink: .3; }
 @keyframes rsp-ch-kick-l { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(24deg); } }
 @keyframes rsp-ch-kick-r { 0%, 100% { transform: rotate(6deg); } 50% { transform: rotate(-24deg); } }
 @media (prefers-reduced-motion: reduce) { rsp-character [data-part] { animation: none !important; transition: none !important; } }
+
+/* ---------- Spinner (click: spinner) — Claude Code's line, where you clicked ---------- */
+.holes > .spin-line { transform: translate(-.6em, -50%); }
+.spin-line {
+    --spin: var(--rsp-spinner, #d97757);
+    display: flex; align-items: baseline; gap: .45em; flex-wrap: wrap; width: max-content; max-width: calc(var(--u) * 62);
+    padding: calc(var(--u) * .55) calc(var(--u) * 1) calc(var(--u) * .6);
+    font: 500 calc(var(--u) * 1.5) / 1.25 var(--mono, ui-monospace, Menlo, monospace);
+    color: var(--spin); white-space: nowrap; pointer-events: auto; cursor: default;
+    background: rgba(12, 10, 14, .78); border: 1px solid rgba(255, 255, 255, .08); border-radius: calc(var(--u) * .5);
+    box-shadow: 0 calc(var(--u) * .5) calc(var(--u) * 1.8) rgba(0, 0, 0, .4); backdrop-filter: blur(6px);
+    animation: spin-in .22s ease-out both;
+}
+.holes > .spin-line.flip { transform: translate(calc(-100% + .6em), -50%); }
+.spin-line .sg { display: inline-block; width: 1em; text-align: center; color: var(--spin); }
+.spin-line .sv {
+    font-weight: 600;
+    background: linear-gradient(100deg, var(--spin) 0%, var(--spin) 40%, #fff3ec 50%, var(--spin) 60%, var(--spin) 100%) 0 0 / 250% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: spin-shimmer 1.8s linear infinite;
+}
+.spin-line .sh { font-size: .78em; color: #9a96a0; }
+.spin-line .sh b { font-weight: 500; color: #b8b4bd; }
+.spin-line .sd { display: none; flex-basis: 100%; width: 0; min-width: 100%; white-space: normal; margin-top: calc(var(--u) * .5); font: italic 400 calc(var(--u) * 1.15) / 1.35 var(--serif, Georgia, serif); color: #e9e4ee; }
+.spin-line.hold .sd { display: block; }
+.spin-line.out { animation: spin-out .6s ease-in both; }
+@keyframes spin-in { from { opacity: 0; margin-top: calc(var(--u) * .8); } to { opacity: 1; margin-top: 0; } }
+@keyframes spin-out { to { opacity: 0; margin-top: calc(var(--u) * -2.4); } }
+@keyframes spin-shimmer { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+@media (prefers-reduced-motion: reduce) { .spin-line, .spin-line .sv, .spin-line.out { animation: none; } }

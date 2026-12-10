@@ -24,6 +24,7 @@
 @font-face { font-family: 'Noto Serif'; font-weight: 700; font-display: block; src: url('/fonts/noto-serif-latin-700-normal.woff2') format('woff2'); }
 
 :root {
+    --rsp-click: none;            /* no shooting here: respawn.yaml click: or "g" bring it back */
     /* brand colours */
     --wd-red: #E50339;
     --wd-violet: #7F3BED;

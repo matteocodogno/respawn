@@ -803,7 +803,7 @@ const help = el('div', 'ov help-ov', `
             </dl></section>
             <section><h3>Fun</h3><dl>
                 <dt>v</dt><dd>sound effects on / off</dd>
-                <dt>g</dt><dd>shooting on / off</dd>
+                <dt>g</dt><dd>click: shooting / spinner / nothing</dd>
                 <dt>h</dt><dd>the gif of respawn.yaml</dd>
                 <dt>w</dt><dd>halloween edition on / off</dd>
             </dl></section>
@@ -945,13 +945,27 @@ if (!OFF) {
     };
 }
 
-// ------------------------------------------------------------------ shooting gallery
-// Clicking an empty part of a slide fires a shot: muzzle flash, small screen kick,
-// a gunshot sound (if sound is on) and a bullet hole that slowly fades. "g" turns it off.
+// ------------------------------------------------------------------ click on a slide
+// What a click on an empty part of a slide does (click: in respawn.yaml, else the theme's
+// --rsp-click, else shoot):
+//   shoot    a shot: muzzle flash, small screen kick, a gunshot sound (if sound is on) and
+//            a bullet hole that slowly fades;
+//   spinner  Claude Code's spinner line where you clicked ("✻ Flibbertigibbeting…"), its
+//            glyph turning and a shimmer running over the verb; hover it for the verb's
+//            definition when the presentation has assets/media/spinner-verbs.json;
+//   none     nothing.
+// "g" goes through them, for this browser.
 const NO_SHOOT = 'button, a, input, textarea, select, label, [contenteditable], .card.has-reveal, .reveal, '
     + '.tbl.reveal-rows, web-term, .term-dock, .sticky, .foot, .timer, .nexttoken, .ov, .clock-mini, '
-    + '.thumb-pop, .term-reopen, .mermaid, .code.scroll, .corner-gif';
-const gunOn = () => store.get(`${NS}.gun`, true) !== false;
+    + '.thumb-pop, .term-reopen, .mermaid, .code.scroll, .corner-gif, rsp-character, .spin-line';
+const CLICK_MODES = ['shoot', 'spinner', 'none'];
+const clickMode = () => {
+    const mine = store.get(`${NS}.click`, '');
+    if (CLICK_MODES.includes(mine)) return mine;
+    if (CLICK_MODES.includes(CFG.click)) return CFG.click;
+    const css = getComputedStyle(document.documentElement).getPropertyValue('--rsp-click').trim();
+    return CLICK_MODES.includes(css) ? css : 'shoot';
+};
 
 let gunCtx = null;
 const gunshot = () => {
@@ -1079,17 +1093,89 @@ const spawnHit = (layer, x, y) => {
     while (layer.querySelectorAll('.hole').length > 40) layer.querySelector('.hole').remove();
 };
 
+// The spinner verbs of Claude Code, in a fixed shuffled order so a talk does not repeat one
+// until it has shown them all. A presentation can bring its own (or their definitions) in
+// assets/media/spinner-verbs.json: ["verb", ...] or [{"w": "verb", "d": "definition"}, ...].
+const SPINNER_VERBS = ["architecting", "baking", "beaming", "beboppin’", "befuddling", "billowing", "blanching", "bloviating", "boogieing", "boondoggling", "booping", "bootstrapping", "brewing", "burrowing", "calculating", "canoodling", "caramelizing", "cascading", "catapulting", "cerebrating", "channelling", "choreographing", "churning", "clauding", "coalescing", "cogitating", "combobulating", "composing", "computing", "concocting", "conjuring", "considering", "contemplating", "cooking", "crafting", "creating", "crunching", "crystallizing", "cultivating", "deciphering", "deliberating", "determining", "dilly-dallying", "discombobulating", "divining", "doodling", "drizzling", "ebbing", "elucidating", "embellishing", "enchanting", "envisioning", "evaporating", "fermenting", "fiddle-faddling", "finagling", "flambéing", "flibbertigibbeting", "flowing", "flummoxing", "fluttering", "forging", "forming", "frolicking", "frosting", "gallivanting", "galloping", "garnishing", "generating", "germinating", "gitifying", "grooving", "gusting", "harmonizing", "hashing", "hatching", "herding", "honking", "hullaballooing", "hustling", "hyperspacing", "ideating", "imagining", "improvising", "incubating", "inferring", "infusing", "ionizing", "jitterbugging", "jiving", "julienning", "kneading", "leavening", "levitating", "lollygagging", "manifesting", "marinating", "meandering", "metamorphosing", "misting", "moonwalking", "moseying", "mulling", "musing", "mustering", "nebulizing", "nesting", "newspapering", "noodling", "nucleating", "orbiting", "orchestrating", "osmosing", "perambulating", "percolating", "perusing", "philosophising", "photosynthesizing", "pollinating", "pondering", "pontificating", "pouncing", "precipitating", "prestidigitating", "proofing", "propagating", "puttering", "puzzling", "quantumizing", "razzle-dazzling", "razzmatazzing", "recombobulating", "reticulating", "roosting", "ruminating", "sautéing", "scampering", "scheming", "schlepping", "scurrying", "seasoning", "shenaniganing", "shimmying", "shucking", "simmering", "skedaddling", "sketching", "slithering", "smooshing", "sock-hopping", "spelunking", "spinning", "sprouting", "stewing", "sublimating", "sussing", "swirling", "swooping", "symbioting", "synthesizing", "tempering", "thinking", "thundering", "tinkering", "tomfoolering", "topsy-turvying", "transfiguring", "transmuting", "twisting", "undulating", "unfurling", "unravelling", "vibing", "waddling", "wandering", "warping", "whatchamacalliting", "whirlpooling", "whirring", "whisking", "wibbling", "wizarding", "wrangling", "zesting", "zigzagging"];
+const SPIN_GLYPHS = ['·', '✢', '✳', '✶', '✻', '✽', '✻', '✶', '✳', '✢'];
+let spinVerbs = null;
+const loadSpinVerbs = () => {
+    if (!spinVerbs) {
+        spinVerbs = fetch('/media/spinner-verbs.json', { cache: 'no-store' })
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null)
+            .then((list) => {
+                const rows = (Array.isArray(list) && list.length ? list : SPINNER_VERBS)
+                    .map((v) => (typeof v === 'string' ? { w: v } : v)).filter((v) => v && v.w);
+                let seed = 7;   // same order on every page: a small LCG shuffle
+                const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+                for (let i = rows.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [rows[i], rows[j]] = [rows[j], rows[i]]; }
+                return rows;
+            });
+    }
+    return spinVerbs;
+};
+const spawnSpinner = (layer, x, y) => {
+    loadSpinVerbs().then((rows) => {
+        const k = Number(store.get(`${NS}.spin.i`, 0)) || 0;
+        store.set(`${NS}.spin.i`, (k + 1) % rows.length);
+        const v = rows[k % rows.length];
+        const word = v.w.charAt(0).toUpperCase() + v.w.slice(1);
+        const line = el('div', 'spin-line', `<span class="sg">✻</span> <span class="sv">${escHtml(word)}…</span> <span class="sh">(<b class="st">0s</b> · ↑ <b class="sk">0</b> tokens · esc to interrupt)</span>${v.d ? `<span class="sd">${escHtml(v.d)}</span>` : ''}`);
+        line.style.left = `${x}%`;
+        line.style.top = `${y}%`;
+        if (x > 62) line.classList.add('flip');
+        layer.appendChild(line);
+        while (layer.querySelectorAll('.spin-line').length > 6) layer.querySelector('.spin-line').remove();
+        const t0 = Date.now();
+        let f = 0, tokens = 0, held = false;
+        const glyph = line.querySelector('.sg'), secs = line.querySelector('.st'), tok = line.querySelector('.sk');
+        const tick = setInterval(() => {
+            if (!line.isConnected) { clearInterval(tick); return; }
+            f = (f + 1) % SPIN_GLYPHS.length;
+            glyph.textContent = SPIN_GLYPHS[f];
+            secs.textContent = `${Math.floor((Date.now() - t0) / 1000)}s`;
+            tokens += Math.floor(20 + Math.random() * 90);
+            tok.textContent = tokens < 1000 ? tokens : `${(tokens / 1000).toFixed(1)}k`;
+        }, 120);
+        // it goes after its time; a pointer resting on it (moved there, not just clicked)
+        // keeps it, with its definition, until the pointer leaves
+        let due = false;
+        const leave = () => {
+            if (!line.isConnected) return;
+            if (held) { due = true; return; }
+            line.classList.add('out');
+            setTimeout(() => { clearInterval(tick); line.remove(); }, 600);
+        };
+        line.addEventListener('pointerenter', () => {
+            if (Date.now() - t0 < 400) return;
+            held = true;
+            line.classList.add('hold');
+        });
+        line.addEventListener('pointerleave', () => {
+            if (!held) return;
+            held = false;
+            line.classList.remove('hold');
+            if (due) setTimeout(leave, 700);
+        });
+        line.addEventListener('click', (ev) => ev.stopPropagation());
+        setTimeout(leave, 3600);
+    });
+};
+
 if (top && !OFF) {
     const holes = el('div', 'holes');
     top.appendChild(holes);
     top.addEventListener('click', (e) => {
-        if (!gunOn() || e.button !== 0) return;
+        const mode = clickMode();
+        if (mode === 'none' || e.button !== 0) return;
         if (e.target.closest(NO_SHOOT)) return;
         if (window.getSelection && String(window.getSelection()).length) return;
         const r = top.getBoundingClientRect();
         const x = ((e.clientX - r.left) / r.width) * 100;
         const y = ((e.clientY - r.top) / r.height) * 100;
 
+        if (mode === 'spinner') { spawnSpinner(holes, x, y); return; }
         spawnHit(holes, x, y);
 
         if (!reduce) {
@@ -1100,11 +1186,14 @@ if (top && !OFF) {
         gunshot();
     });
     shortcuts.g = () => {
-        const on = !gunOn();
-        store.set(`${NS}.gun`, on);
-        toast(on ? '<span class="ms">my_location</span> SHOOTING ON' : '<span class="ms">block</span> SHOOTING OFF');
-        if (!on) holes.innerHTML = '';
+        const next = CLICK_MODES[(CLICK_MODES.indexOf(clickMode()) + 1) % CLICK_MODES.length];
+        store.set(`${NS}.click`, next);
+        toast({ shoot: '<span class="ms">my_location</span> CLICK: SHOOTING', spinner: '<span class="ms">auto_awesome</span> CLICK: SPINNER', none: '<span class="ms">block</span> CLICK: NOTHING' }[next]);
+        holes.innerHTML = '';
     };
+    window.addEventListener('keydown', (ev) => {   // esc to interrupt, as promised
+        if (ev.key === 'Escape') holes.querySelectorAll('.spin-line').forEach((l) => l.remove());
+    });
 }
 
 // ------------------------------------------------------------------ corner gif

@@ -123,6 +123,7 @@ footer: {intro: INTRO}           # footer chip before the first module
 accents: [yellow, cyan, magenta, green, orange, purple, blue, pink]  # one per module
 history: [git status]            # extra commands in the terminals' history
 gif: media/party.gif             # "h" in the deck: a gif from assets/
+click: spinner                   # a click on a slide: shoot, spinner or none (default: the theme's)
 strings:                         # text shown to the room, see below
   break.coffee.sub: Pausa caffè
 
@@ -267,6 +268,23 @@ cloudflared tunnel route dns mytalk-live live.example.dev
 ```
 
 then `tunnel: {name: mytalk-live, host: live.example.dev}` in `respawn.yaml`.
+
+## A click on the slide
+
+What a click on an empty part of a slide does is `click:` in `respawn.yaml`:
+
+- `shoot`: a shot, with muzzle flash, screen kick, sound and a bullet hole that fades;
+- `spinner`: Claude Code's spinner line where you clicked, `✻ Flibbertigibbeting… (2s · ↑ 1.2k
+  tokens · esc to interrupt)`, with the glyph turning and the shimmer on the verb. The
+  185 verbs come in a shuffled order and do not repeat until all have been shown; Esc
+  clears them. Put your own list in `assets/media/spinner-verbs.json`, as `["verb", ...]` or
+  `[{"w": "verb", "d": "its definition"}, ...]`: resting the pointer on a line then shows
+  the definition and keeps the line until the pointer leaves;
+- `none`: nothing.
+
+Without `click:`, the theme decides: `borderlands` shoots, `clean` and `welld` do nothing
+(a theme sets `--rsp-click` in its `:root`). `g` in the deck goes through the three, for
+that browser.
 
 ## Characters
 

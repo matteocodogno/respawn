@@ -172,7 +172,7 @@ func (s *Server) runtimeConfig(p *deck.Project, b *deck.Built) map[string]any {
 		strs = map[string]string{}
 	}
 	return map[string]any{
-		"ns": cfg.Namespace, "lang": cfg.Lang, "gif": s.gif(cfg), "strings": strs,
+		"ns": cfg.Namespace, "lang": cfg.Lang, "gif": s.gif(cfg), "click": cfg.Click, "strings": strs,
 		"brand": cfg.Brand, "title": cfg.Title, "deck": b.Deck.Name, "label": labels[b.Deck.Name], "labels": labels,
 	}
 }
