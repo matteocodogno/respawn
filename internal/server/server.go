@@ -450,7 +450,7 @@ func (s *Server) Run(ctx context.Context) error {
 			fmt.Fprintf(s.o.Out, "Cloudflare Tunnel %s -> https://%s (log: %s)\n", cfg.Tunnel.Name, cfg.Tunnel.Host, tun.Log)
 			go func() {
 				if err := tun.Wait(); err != nil && ctx.Err() == nil {
-					fmt.Fprintf(s.o.Out, "The tunnel stopped: %v (log: %s)\n", err, tun.Log)
+					fmt.Fprintf(s.o.Out, "The tunnel stopped: %v%s\nlog: %s\n", err, tunnel.Why(tun.Log, cfg.Tunnel.Name), tun.Log)
 				}
 			}()
 		}

@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"time"
 )
 
@@ -49,13 +50,52 @@ func Start(name, host string, port int) (*Tunnel, error) {
 	}
 	t := &Tunnel{cmd: cmd, conf: conf.Name(), Log: logPath, done: make(chan error, 1)}
 	go func() { t.done <- cmd.Wait(); logf.Close() }()
-	select { // a tunnel that is not set up stops at once: say so now
-	case err := <-t.done:
-		os.Remove(t.conf)
-		return nil, fmt.Errorf("cloudflared stopped at once (%v): see %s", err, logPath)
-	case <-time.After(1500 * time.Millisecond):
+	// Wait until Cloudflare has the connection, or cloudflared gives up (a tunnel that does not
+	// exist, missing credentials, no network): then say why, from its own log.
+	deadline := time.After(20 * time.Second)
+	tick := time.NewTicker(250 * time.Millisecond)
+	defer tick.Stop()
+	for {
+		select {
+		case err := <-t.done:
+			t.done <- err
+			os.Remove(t.conf)
+			return nil, fmt.Errorf("cloudflared stopped (%v)%s\nlog: %s", err, Why(logPath, name), logPath)
+		case <-deadline:
+			return t, nil // still trying: let it run, the log tells the rest
+		case <-tick.C:
+			if b, _ := os.ReadFile(logPath); strings.Contains(string(b), "Registered tunnel connection") {
+				return t, nil
+			}
+		}
 	}
-	return t, nil
+}
+
+// Why reads cloudflared's log for the reason it stopped, with a hint for the usual ones.
+func Why(logPath, name string) string {
+	b, _ := os.ReadFile(logPath)
+	log := string(b)
+	var last string
+	for _, line := range strings.Split(log, "\n") {
+		if strings.Contains(line, " ERR ") || strings.Contains(line, "error") || strings.Contains(line, "failed") {
+			last = strings.TrimSpace(line)
+		}
+	}
+	hint := ""
+	switch {
+	case strings.Contains(log, "not found"):
+		hint = fmt.Sprintf("there is no tunnel %q on this Cloudflare account: cloudflared tunnel create %s, then cloudflared tunnel route dns %s <host>", name, name, name)
+	case strings.Contains(log, "credentials file") || strings.Contains(log, "Cannot determine default origin certificate"):
+		hint = fmt.Sprintf("cloudflared has no credentials for %q on this computer: cloudflared tunnel login (once), and the tunnel must have been created from this account", name)
+	}
+	out := ""
+	if last != "" {
+		out += "\n  " + last
+	}
+	if hint != "" {
+		out += "\n  " + hint
+	}
+	return out
 }
 
 // Wait returns when cloudflared stops.
