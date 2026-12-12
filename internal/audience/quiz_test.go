@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/matteocodogno/respawn/internal/deck"
@@ -124,6 +125,24 @@ func TestQuizScoring(t *testing.T) {
 	leaders := v["leaders"].([]any)
 	if leaders[0].(map[string]any)["name"] != "Fast" {
 		t.Errorf("leader: %v", leaders[0])
+	}
+	// the last question's ranking: points, then speed; a missed answer (Idle, Other) before a wrong one
+	rl := v["roundLeaders"].([]any)
+	names := []string{}
+	for _, x := range rl {
+		names = append(names, x.(map[string]any)["name"].(string))
+	}
+	if strings.Join(names, ",") != "Fast,Slow,Idle,Other,Wrong" {
+		t.Errorf("round ranking: %v", names)
+	}
+	call(t, s, http.MethodPost, "/__quiz/board", me, map[string]any{"on": true, "view": "round"}, nil)
+	pv := call(t, s, http.MethodGet, "/__quiz", slow.remote, nil, slow.cookies)
+	if pv["view"] != "round" || pv["roundMe"].(map[string]any)["rank"].(float64) != 2 {
+		t.Errorf("Slow's phone, round view: %v %v", pv["view"], pv["roundMe"])
+	}
+	call(t, s, http.MethodPost, "/__quiz/board", me, map[string]any{"on": true, "view": "global"}, nil)
+	if pv := call(t, s, http.MethodGet, "/__quiz", slow.remote, nil, slow.cookies); pv["view"] != "global" || pv["leaders"] == nil {
+		t.Errorf("Slow's phone, global view: %v", pv["view"])
 	}
 	call(t, s, http.MethodPost, "/__quiz/reset", me, nil, nil)
 	if f, j := score("Fast"); f != 0 || j != 2 {

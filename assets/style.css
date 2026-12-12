@@ -1984,6 +1984,12 @@ html.thumb .quiz-hud { display: none; }
 .qb-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
 .qb-delta { font-size: .8em; color: var(--muted); } .qb-delta.up { color: var(--green); } .qb-delta.down { color: var(--red); }
 .qb-score { text-align: right; font: 400 calc(var(--u) * 2) / 1 var(--display); color: var(--text); }
+.qb-round .qb-score.up { color: var(--green); } .qb-round .qb-score.down { color: var(--red); }
+.qb-how { font: 700 calc(var(--u) * 1.2) / 1 var(--body); letter-spacing: .04em; color: var(--muted); white-space: nowrap; }
+.qb-how small { font-weight: 500; }
+.qb-round .k-right .qb-how { color: var(--green); } .qb-round .k-wrong .qb-how { color: var(--red); }
+.qb-round li.k-wrong, .qb-round li.k-missed { opacity: .8; }
+.qp-board .qb-how { font-size: 13px; }
 .qb-empty { color: var(--muted); font-size: calc(var(--u) * 1.5); }
 .qb-foot { display: flex; align-items: center; justify-content: space-between; margin-top: calc(var(--u) * 1.4); color: var(--muted); font-size: calc(var(--u) * 1.1); }
 .qb-foot button { font: 700 calc(var(--u) * 1) / 1 var(--body); text-transform: uppercase; letter-spacing: .06em; padding: calc(var(--u) * .5) calc(var(--u) * .8); background: transparent; color: var(--muted); border: var(--line-sm) solid var(--muted); cursor: pointer; }

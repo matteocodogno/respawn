@@ -64,7 +64,7 @@ Press `?` in the deck for every shortcut. The main ones:
 | `/` `f` | search the slides | `l` | hold the room on its slide / release |
 | `s` | speaker notes window | `q` | poll |
 | `t` | terminal full screen | `Enter` | quiz slide: start, close, leaderboard |
-| `m` | timer | `k` | quiz leaderboard |
+| `m` | timer | `k` | quiz leaderboard (the whole game) |
 | `c` `p` | coffee / lunch break | `x` | exercise catalog |
 | `n` | sticky note | `a` | questions from the room |
 | `e` | export to PDF | `w` | Halloween edition |
@@ -244,8 +244,15 @@ With `--audience` (or `--tunnel`), on the quiz slide:
   everyone has the question's seconds, counted from when their phone got the options.
 - **Enter** again closes it early (or the time runs out): the right answer lights up, with
   how many picked each option and the three fastest right answers.
-- **Enter** once more, or **k** at any time, shows the leaderboard, on the phones too.
-  **Shift+Enter** plays the question again.
+- **Enter** once more shows that question's ranking: the points each player made with it,
+  the right answers first and the fastest of them on top, then jokers, missed and wrong.
+- **k**, at any time (from the question's ranking too), shows the game's leaderboard: the
+  total since the last reset, with what the last question added. Both reach the phones,
+  where each player sees their own row. **Shift+Enter** plays the question again.
+
+The score holds for the whole game, across every quiz slide of the deck (and across
+`respawn serve` restarts: it is kept in `.respawn/`), until "Reset the game" in the
+leaderboard.
 
 Players pick a name on their first question. Scoring, set in `respawn.yaml`:
 

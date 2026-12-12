@@ -76,7 +76,8 @@ type game struct {
 	mu      sync.Mutex
 	Players map[string]*Player `json:"players"`
 	Rounds  []*Round           `json:"rounds"`
-	Board   bool               `json:"board"` // leaderboard on the room's screens
+	Board   bool               `json:"board"` // a leaderboard on the room's screens
+	View    string             `json:"view"`  // which one: "round" (the last question) or "global"
 }
 
 func (s *Server) quizSource() (QuizSource, bool) {
@@ -182,6 +183,60 @@ func (g *game) board(me string) []boardRow {
 	return rows
 }
 
+type roundRow struct {
+	Rank  int    `json:"rank"`
+	Name  string `json:"name"`
+	Delta int    `json:"delta"`
+	Kind  string `json:"kind"`
+	MS    int    `json:"ms,omitempty"`
+	Me    bool   `json:"me,omitempty"`
+}
+
+// roundBoard ranks the last scored question: the points it gave, best first, and among equal
+// points the faster answer first. Ties (same points, same time) share the rank. Call with g.mu held.
+func (g *game) roundBoard(me string) []roundRow {
+	r := g.current()
+	rows := []roundRow{}
+	if r == nil || !r.Scored {
+		return rows
+	}
+	for v, res := range r.Results {
+		p := g.Players[v]
+		if p == nil {
+			continue
+		}
+		rows = append(rows, roundRow{Name: p.Name, Delta: res.Delta, Kind: res.Kind, MS: res.MS, Me: v == me})
+	}
+	order := map[string]int{"right": 0, "joker": 1, "missed": 2, "wrong": 3}
+	sort.SliceStable(rows, func(i, j int) bool {
+		a, b := rows[i], rows[j]
+		if a.Delta != b.Delta {
+			return a.Delta > b.Delta
+		}
+		if order[a.Kind] != order[b.Kind] {
+			return order[a.Kind] < order[b.Kind]
+		}
+		if a.Kind == "right" && a.MS != b.MS {
+			return a.MS < b.MS
+		}
+		return strings.ToLower(a.Name) < strings.ToLower(b.Name)
+	})
+	for i := range rows {
+		rows[i].Rank = i + 1
+		if i > 0 && rows[i].Delta == rows[i-1].Delta && rows[i].Kind == rows[i-1].Kind && rows[i].MS == rows[i-1].MS {
+			rows[i].Rank = rows[i-1].Rank
+		}
+	}
+	return rows
+}
+
+func boardView(v string) string {
+	if v == "round" {
+		return "round"
+	}
+	return "global"
+}
+
 func (s *Server) quizPost(w http.ResponseWriter, path string, local bool, viewer string, data map[string]any) {
 	src, ok := s.quizSource()
 	if !ok {
@@ -234,11 +289,12 @@ func (s *Server) quizPost(w http.ResponseWriter, path string, local bool, viewer
 			s.saveGame()
 		}
 		sendJSON(w, http.StatusOK, s.presenterView(), true)
-	case "/__quiz/board": // the leaderboard on the room's phones too
+	case "/__quiz/board": // a leaderboard on the room's phones too: the last question's or the game's
 		if !only() {
 			return
 		}
 		g.Board = truthy(data["on"])
+		g.View = boardView(str(data["view"]))
 		s.saveGame()
 		sendJSON(w, http.StatusOK, s.presenterView(), true)
 	case "/__quiz/reset": // a new game: scores, jokers and rounds go; names stay unless all
@@ -313,8 +369,12 @@ func (s *Server) quizPost(w http.ResponseWriter, path string, local bool, viewer
 // presenterView is the round as the presenter's screen shows it. Call with g.mu held.
 func (s *Server) presenterView() map[string]any {
 	g := s.game
-	out := map[string]any{"players": len(g.Players), "board": g.Board, "leaders": g.board("")}
+	out := map[string]any{"players": len(g.Players), "board": g.Board, "view": boardView(g.View),
+		"leaders": g.board(""), "roundLeaders": g.roundBoard("")}
 	r := g.current()
+	if r != nil {
+		out["roundN"] = r.N
+	}
 	if r == nil {
 		return out
 	}
@@ -363,12 +423,30 @@ func (s *Server) playerView(viewer string, src QuizSource) map[string]any {
 		out["players"] = len(g.Players)
 	}
 	if g.Board {
-		rows := g.board(viewer)
-		top := rows
-		if len(top) > 10 {
-			top = top[:10]
+		out["view"] = boardView(g.View)
+		if out["view"] == "round" {
+			rows := g.roundBoard(viewer)
+			top := rows
+			if len(top) > 10 {
+				top = top[:10]
+			}
+			for _, row := range rows {
+				if row.Me {
+					out["roundMe"] = row
+				}
+			}
+			out["roundLeaders"] = top
+			if r := g.current(); r != nil {
+				out["roundN"] = r.N
+			}
+		} else {
+			rows := g.board(viewer)
+			top := rows
+			if len(top) > 10 {
+				top = top[:10]
+			}
+			out["leaders"] = top
 		}
-		out["leaders"] = top
 	}
 	r := g.current()
 	if r == nil {

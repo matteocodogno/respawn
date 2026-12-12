@@ -53,7 +53,7 @@ Explain what a context window is, in two sentences, to a new developer.
 ---
 title: Quiz time
 kicker: Quiz_
-notes: Enter shows the options and starts the clock; the room answers on their phones. Enter again closes it early, then shows the leaderboard (k at any time).
+notes: Enter shows the options and starts the clock; the room answers on their phones. Enter again closes it early, then shows this question's ranking; k shows the game's leaderboard at any time.
 ---
 
 ::: quiz time=15

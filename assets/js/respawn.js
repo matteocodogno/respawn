@@ -836,8 +836,8 @@ const help = el('div', 'ov help-ov', `
                 <dt>q</dt><dd>poll</dd>
                 <dt>x</dt><dd>exercise catalog</dd>
                 <dt>a</dt><dd>questions from the room</dd>
-                <dt>Enter</dt><dd>quiz slide: start / close / leaderboard</dd>
-                <dt>k</dt><dd>quiz leaderboard</dd>
+                <dt>Enter</dt><dd>quiz slide: start / close / this question's ranking</dd>
+                <dt>k</dt><dd>quiz leaderboard, the whole game</dd>
                 <dt>d</dt><dd>the mascot on the slide reacts</dd>
             </dl></section>
             <section><h3>Fun</h3><dl>
@@ -2553,7 +2553,8 @@ if (AUD && top) {
 // A "::: quiz" slide is a question for the whole room, game-show style. On the presenter's
 // screen: Enter shows the options and starts the clock, Enter again closes it early, and
 // once it is over the right answer lights up with how many picked each option and who was
-// fastest; Enter then shows the leaderboard (k at any time), on the phones too.
+// fastest; Enter then shows that question's ranking (its points, the fastest first), and k
+// the game's leaderboard at any time; both reach the phones too.
 // The phones (audience copy) ask for a player name, show the options as big buttons for
 // the question's seconds, then the result: points for a right answer (more the faster),
 // minus points for a wrong one, and for no answer once the two jokers are gone.
@@ -2564,13 +2565,27 @@ const quizBoard = (rows, me) => `<ol class="qb-rows">${rows.map((r) => `
     <li class="${r.me ? 'me' : ''}"><span class="qb-rank">${r.rank}</span><span class="qb-name">${escHtml(r.name)}</span>
         <span class="qb-delta ${r.delta > 0 ? 'up' : r.delta < 0 ? 'down' : ''}">${r.delta ? quizNum(r.delta) : ''}</span>
         <span class="qb-score">${r.score.toLocaleString()}</span></li>`).join('')}</ol>${me || ''}`;
+const QUIZ_KIND = { right: '✓', wrong: '✗', joker: 'JOKER', missed: '—' };
+const quizRound = (rows, me) => `<ol class="qb-rows qb-round">${rows.map((r) => `
+    <li class="${r.me ? 'me' : ''} k-${r.kind}"><span class="qb-rank">${r.rank}</span><span class="qb-name">${escHtml(r.name)}</span>
+        <span class="qb-how">${QUIZ_KIND[r.kind] || ''}${r.kind === 'right' ? ` <small>${(r.ms / 1000).toFixed(1)} s</small>` : ''}</span>
+        <span class="qb-score ${r.delta > 0 ? 'up' : r.delta < 0 ? 'down' : ''}">${r.delta ? quizNum(r.delta) : '0'}</span></li>`).join('')}</ol>${me || ''}`;
 
 // --- presenter
 if (!AUD && !OFF && top) {
     const boardOv = el('div', 'ov quiz-board-ov', '');
     top.appendChild(boardOv);
     let resetArmed = false;
+    let boardView = 'global';
     const drawBoard = (d) => {
+        if (boardView === 'round') {
+            const rows = (d.roundLeaders || []).slice(0, 10);
+            boardOv.innerHTML = `<div class="qb-card">
+                <div class="qb-head"><span class="qb-tag">QUESTION ${d.roundN || ''}</span><span class="qb-count">${(d.roundLeaders || []).filter((r) => r.kind === 'right').length} right of ${(d.roundLeaders || []).length}</span></div>
+                ${rows.length ? quizRound(rows) : '<p class="qb-empty">No question has been played yet.</p>'}
+                <div class="qb-foot"><span>k: the game's leaderboard</span><span>Esc or Enter to close</span></div></div>`;
+            return;
+        }
         const rows = (d.leaders || []).slice(0, 10);
         boardOv.innerHTML = `<div class="qb-card">
             <div class="qb-head"><span class="qb-tag">LEADERBOARD</span><span class="qb-count">${d.players || 0} player${d.players === 1 ? '' : 's'}</span></div>
@@ -2578,8 +2593,8 @@ if (!AUD && !OFF && top) {
             <div class="qb-foot"><button type="button" data-a="reset">${resetArmed ? 'Sure? Click again to reset the game' : 'Reset the game'}</button>
                 <span>Esc or k to close</span></div></div>`;
     };
-    const openBoard = () => pollFetch('/__quiz/board', { on: true })
-        .then((d) => { resetArmed = false; drawBoard(d); boardOv.classList.add('open'); })
+    const openBoard = (view = 'global') => pollFetch('/__quiz/board', { on: true, view })
+        .then((d) => { boardView = view; resetArmed = false; drawBoard(d); boardOv.classList.add('open'); })
         .catch(() => toast('<span class="ms">leaderboard</span> START WITH respawn serve --audience'));
     boardOv._close = () => { boardOv.classList.remove('open'); pollFetch('/__quiz/board', { on: false }).catch(() => {}); };
     boardOv.addEventListener('click', (ev) => {
@@ -2588,8 +2603,9 @@ if (!AUD && !OFF && top) {
         if (!resetArmed) { resetArmed = true; pollFetch('/__quiz').then(drawBoard).catch(() => {}); return; }
         pollFetch('/__quiz/reset', {}).then((d) => { resetArmed = false; drawBoard(d); toast('<span class="ms">restart_alt</span> NEW GAME'); }).catch(() => {});
     });
-    boardOv._keys = { k: () => boardOv._close(), Enter: () => boardOv._close() };
-    shortcuts.k = () => (boardOv.classList.contains('open') ? boardOv._close() : openBoard());
+    // k: the game's leaderboard (from the question's ranking too); k again or Enter closes
+    boardOv._keys = { k: () => (boardView === 'round' ? openBoard('global') : boardOv._close()), Enter: () => boardOv._close() };
+    shortcuts.k = () => (boardOv.classList.contains('open') && boardView === 'global' ? boardOv._close() : openBoard('global'));
 
     const card = top.querySelector('.quiz[data-quiz]');
     if (card) {
@@ -2635,7 +2651,7 @@ if (!AUD && !OFF && top) {
             } else {
                 const fast = (r.fastest || []).map((f, i) => `<li><span>${['🥇', '🥈', '🥉'][i]}</span>${escHtml(f.name)} <small>${(f.ms / 1000).toFixed(1)} s</small></li>`).join('');
                 hud.innerHTML = `${fast ? `<ol class="qh-fast">${fast}</ol>` : '<span class="qh-n">Nobody got it right</span>'}
-                    <span class="qh-hint"><kbd>Enter</kbd> leaderboard · <kbd>⇧ Enter</kbd> play again</span>`;
+                    <span class="qh-hint"><kbd>Enter</kbd> this question's ranking · <kbd>k</kbd> leaderboard · <kbd>⇧ Enter</kbd> play again</span>`;
                 if (was === 'open' && soundOn()) withAudio(moduleSting);
             }
             if (boardOv.classList.contains('open')) drawBoard(d);
@@ -2659,7 +2675,7 @@ if (!AUD && !OFF && top) {
         shortcuts.Enter = (ev) => {
             if (phase === 'ready' || phase === 'offline' || (phase === 'done' && ev.shiftKey)) start();
             else if (phase === 'open') pollFetch('/__quiz/stop', {}).then(paint).catch(() => {});
-            else if (phase === 'done') openBoard();
+            else if (phase === 'done') openBoard('round');
         };
     }
 }
@@ -2688,7 +2704,7 @@ if (AUD && top) {
         const r = d && d.round;
         const open = r && r.open;
         let view = 'none';
-        if (d && d.board && d.leaders) view = 'board';
+        if (d && d.board && (d.leaders || d.roundLeaders)) view = 'board';
         else if (open && d.name === null) view = 'name';
         else if (open) view = r.mine === undefined ? 'answer' : 'locked';
         else if (r && !open && store.get(DISMISS, 0) !== r.n && (r.result || r.slide === slideNo)) view = 'result';
@@ -2740,6 +2756,13 @@ if (AUD && top) {
             if (!sigOf(`wait|${d.name}|${d.score}|${d.rank}|${d.players}`)) return;
             ov.innerHTML = `<div class="qp-card qp-wait"><span class="qp-tag">QUIZ</span><h2>GET READY</h2>
                 <p class="qp-msg">The options show up here when the trainer starts the question. Fast and right scores more; a wrong answer costs points; ${d.jokers || 0} joker${d.jokers === 1 ? '' : 's'} let you skip without losing any.</p>${me()}</div>`;
+            return;
+        }
+        if (view === 'board' && d.view === 'round') {
+            if (!sigOf(`round|${JSON.stringify(d.roundLeaders)}|${JSON.stringify(d.roundMe)}`)) return;
+            const rm = d.roundMe;
+            const mine = !rm || (d.roundLeaders || []).some((x) => x.me) ? '' : `<p class="qp-msg">You: <b>#${rm.rank}</b> · ${quizNum(rm.delta)} pts</p>`;
+            ov.innerHTML = `<div class="qp-card qp-board"><span class="qp-tag">QUESTION ${d.roundN || ''}</span>${quizRound(d.roundLeaders || [], mine)}</div>`;
             return;
         }
         if (view === 'board') {
