@@ -339,7 +339,13 @@ The look of a presentation is set in layers, each one loaded after the previous:
    A presentation can have its own: `theme: acme` loads `assets/themes/acme.css`. What `h`
    shows comes from `gif:` in `respawn.yaml`, or else from the theme's
    `images/themes/<theme>/h.svg` (or `.gif`, `.webp`, `.png`), and at Halloween from
-   `h-halloween.svg` next to it when there is one. Copy
+   `h-halloween.svg` next to it when there is one.
+
+   Every built-in theme has its own Halloween edition (`w`): `borderlands` turns pumpkin and
+   slime with a moon, bats, a cobweb and a spider; `clean` goes aubergine with a thin crescent
+   and two small bats; `welld` keeps the brand at night (violet and pumpkin, a white moon, a
+   cobweb, D coding in a witch hat on `h`); `pixel` becomes a night level. A theme styles its
+   own under `html.halloween`. Copy
    [`assets/themes/clean.css`](assets/themes/clean.css) to start one; a theme can live in
    its own repository and be copied into each presentation that uses it.
 3. **`assets/theme.css`** of the presentation, if it exists: small changes to the theme.

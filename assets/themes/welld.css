@@ -488,3 +488,61 @@ table.tbl, .code { overflow: hidden; }
 .corner-gif.tl { transform: translate(-140%, -140%); } .corner-gif.tr { transform: translate(140%, -140%); }
 .corner-gif.bl { transform: translate(-140%, 140%); } .corner-gif.br { transform: translate(140%, 140%); }
 .corner-gif.tl.in, .corner-gif.tr.in, .corner-gif.bl.in, .corner-gif.br.in { transform: none; }
+
+/* =====================================================================
+   Halloween ("w"): the same brand, at night. Violet takes the lead, pumpkin orange stands in
+   for the red, the background turns from dark to deep violet under a white moon, a cobweb
+   and a few bats in the brand's dark. "h" shows D coding in a witch hat by a lit pumpkin.
+   ===================================================================== */
+html.halloween {
+    --wd-pumpkin: #FF7A1A;
+    --night: #141218;
+    --panel: #1d1826;
+    --panel-raised: #282134;
+    --terminal: #0e0d11;
+    --paper: #ffffff;
+    --paper-ink: #141218;
+    --text: #f4f2f6;
+    --muted: #b4a9c4;
+    --yellow: #ffa04d;
+    --magenta: var(--wd-pumpkin);
+    --red: #ff8a3d;
+    --pink: #ffb27a;
+    --orange: #ff7a1a;
+    --purple: #a47bf7;
+    --blue: #8f6bf3;
+    --cyan: #2cc7ba;
+    --green: #3dd6a3;
+    --stripe: #221c2c;
+    --halftone: rgba(255, 255, 255, .06);
+    --accent: var(--wd-pumpkin);
+}
+html.halloween [data-accent="yellow"], html.halloween [data-accent="orange"], html.halloween [data-accent="pink"] { --accent: var(--wd-pumpkin); }
+html.halloween [data-accent="cyan"], html.halloween [data-accent="green"], html.halloween [data-accent="blue"] { --accent: var(--wd-violet); }
+html.halloween #top {
+    background:
+        url('/images/themes/welld/halloween.svg') center / cover no-repeat,
+        linear-gradient(180deg, #141218 0%, #1a1424 35%, #2a1640 72%, #3a1a52 100%);
+}
+html.halloween #top::before { background-image: radial-gradient(var(--halftone) calc(var(--u) * .08), transparent calc(var(--u) * .1)); }
+html.halloween h1, html.halloween .slide h1 { text-shadow: none; }
+html.halloween .hw-deco { display: none; }
+html.halloween .sparks {
+    background:
+        radial-gradient(closest-side, rgba(255, 122, 26, .3), transparent) 78% 82% / 58% 62% no-repeat,
+        radial-gradient(closest-side, rgba(127, 59, 237, .42), transparent) 12% 18% / 52% 58% no-repeat,
+        radial-gradient(closest-side, rgba(3, 165, 154, .16), transparent) 92% 6% / 38% 42% no-repeat;
+}
+html.halloween #progression { background: linear-gradient(90deg, var(--wd-violet), var(--wd-pumpkin) 60%, var(--wd-teal)); box-shadow: 0 0 calc(var(--u) * .8) rgba(255, 122, 26, .5); }
+html.halloween .slide.cover::after {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 660'%3E%3Cpath d='M500 30 C 330 -10, 150 120, 210 290 S 470 430, 330 560 S 60 600, 30 650' fill='none' stroke='%23FF7A1A' stroke-width='46' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+html.halloween .slide.module {
+    background:
+        radial-gradient(70% 90% at 88% 8%, rgba(255, 255, 255, .18), transparent 60%),
+        radial-gradient(60% 80% at 0% 100%, rgba(20, 18, 24, .5), transparent 70%),
+        linear-gradient(135deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 55%, #3a1a52) 62%, color-mix(in srgb, var(--accent) 40%, var(--wd-dark)) 100%);
+}
+html.halloween .card.hl { box-shadow: inset 0 calc(var(--u) * .25) 0 var(--wd-pumpkin), var(--shadow-sm); }
+html.halloween .tbl th { border-bottom-color: var(--wd-pumpkin); }
+html.halloween .qb-tag, html.halloween .qp-tag, html.halloween .qp-card > button, html.halloween .qp-name button { background: var(--wd-pumpkin); }

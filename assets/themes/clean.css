@@ -99,3 +99,39 @@ table.tbl { overflow: hidden; }
 .card.hl { box-shadow: inset 0 calc(var(--u) * .3) 0 var(--accent), var(--shadow); }
 .card.t-secondary.hl { box-shadow: inset 0 calc(var(--u) * .3) 0 var(--magenta), var(--shadow); }
 .card.t-tertiary.hl { box-shadow: inset 0 calc(var(--u) * .3) 0 var(--cyan), var(--shadow); }
+
+/* Halloween ("w"): quiet. The slate turns aubergine, orange and violet lead, a thin crescent
+   moon and two small bats in a corner; no comic ink, no cobweb, no spider. */
+html.halloween {
+    --night: #17121f;
+    --panel: #221a2e;
+    --panel-raised: #2c2239;
+    --terminal: #100c16;
+    --paper: #f6f2fb;
+    --paper-ink: #17121f;
+    --text: #ece6f3;
+    --muted: #a99bb9;
+    --yellow: #f5a442;
+    --magenta: #e0703a;
+    --cyan: #b48cf5;
+    --orange: #f3934a;
+    --purple: #b48cf5;
+    --green: #9fd08c;
+    --blue: #9b8cf5;
+    --red: #f06262;
+    --pink: #f5a07a;
+    --stripe: #261d33;
+    --halftone: transparent;
+    --glow-a: #2c1d3f;
+    --glow-b: #3a1f22;
+    --accent: var(--orange);
+}
+html.halloween #top {
+    background:
+        url('/images/themes/clean/halloween.svg') center / cover no-repeat,
+        radial-gradient(70% 60% at 85% 0%, #2c1d3f, transparent 70%),
+        radial-gradient(60% 50% at 0% 100%, #33201f, transparent 70%),
+        var(--night);
+}
+html.halloween h1, html.halloween .slide h1 { text-shadow: none; }
+html.halloween .hw-deco { display: none; }
