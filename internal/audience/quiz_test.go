@@ -153,3 +153,32 @@ func TestQuizScoring(t *testing.T) {
 		t.Errorf("options in the room's copy")
 	}
 }
+
+type staticSrc struct{ fakeSrc }
+
+func (staticSrc) Static() http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusOK) })
+}
+
+// The room's copy gets the presentation's theme, not only the base style.
+func TestAudienceServesTheme(t *testing.T) {
+	s := New(staticSrc{}, Options{Deck: "d", StateDir: t.TempDir(), Session: "CODE1"})
+	jr := httptest.NewRequest(http.MethodGet, "/join?s=CODE1", nil)
+	jr.RemoteAddr = "10.0.0.9:1"
+	jw := httptest.NewRecorder()
+	s.ServeHTTP(jw, jr)
+	cookies := jw.Result().Cookies()
+	for path, want := range map[string]int{"/themes/welld.css": 200, "/theme.css": 200, "/style.css": 200,
+		"/media/notes.html": 404, "/secret.txt": 404} {
+		r := httptest.NewRequest(http.MethodGet, path, nil)
+		r.RemoteAddr = "10.0.0.9:1"
+		for _, c := range cookies {
+			r.AddCookie(c)
+		}
+		w := httptest.NewRecorder()
+		s.ServeHTTP(w, r)
+		if w.Code != want {
+			t.Errorf("%s: %d, want %d", path, w.Code, want)
+		}
+	}
+}

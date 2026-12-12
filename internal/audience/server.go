@@ -756,7 +756,8 @@ func (s *Server) get(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if strings.Contains(path, "..") || strings.HasSuffix(path, "notes.html") || strings.HasSuffix(path, "print.html") ||
-		!(path == "/style.css" || strings.HasPrefix(path, "/js/") || strings.HasPrefix(path, "/fonts/") ||
+		!(path == "/style.css" || path == "/theme.css" || strings.HasPrefix(path, "/themes/") ||
+			strings.HasPrefix(path, "/js/") || strings.HasPrefix(path, "/fonts/") ||
 			strings.HasPrefix(path, "/images/") || strings.HasPrefix(path, "/media/")) {
 		text(w, http.StatusNotFound, "not here")
 		return
