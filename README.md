@@ -26,7 +26,7 @@ review them, diff them and ship them like code.
   `--tunnel` does the same through a Cloudflare Tunnel, for any network.
 - **Live quiz**: multiple-choice questions written on the slides, answered on the phones
   against the clock, with points for speed, penalties, jokers and a leaderboard.
-- **Themes**: the comic-book look by default, `clean` for calmer rooms, or your own theme
+- **Themes**: the comic-book look by default, `clean` for calmer rooms, `welld`, `pixel`, or your own theme
   as one CSS file of design tokens.
 
 **Website: [matteocodogno.github.io/respawn](https://matteocodogno.github.io/respawn/)**, with a
@@ -124,7 +124,7 @@ footer: {intro: INTRO}           # footer chip before the first module
 accents: [yellow, cyan, magenta, green, orange, purple, blue, pink]  # one per module
 history: [git status]            # extra commands in the terminals' history
 gif: media/party.gif             # "h" in the deck: a gif from assets/
-click: spinner                   # a click on a slide: shoot, spinner or none (default: the theme's)
+click: spinner                   # a click on a slide: shoot, spinner, coin or none (default: the theme's)
 strings:                         # text shown to the room, see below
   break.coffee.sub: Pausa caffè
 
@@ -281,11 +281,14 @@ What a click on an empty part of a slide does is `click:` in `respawn.yaml`:
   clears them. Put your own list in `assets/media/spinner-verbs.json`, as `["verb", ...]` or
   `[{"w": "verb", "d": "its definition"}, ...]`: resting the pointer on a line then shows
   the definition and keeps the line until the pointer leaves;
+- `coin`: an 8-bit coin jumps out and spins, with a `+100` and a short chiptune. A score in
+  the top right corner counts the coins across slides (a click on it resets it), and every
+  10th coin is a 1UP with one more heart. At Halloween (`w`) the coins are candies;
 - `none`: nothing.
 
-Without `click:`, the theme decides: `borderlands` shoots, `clean` and `welld` do nothing
-(a theme sets `--rsp-click` in its `:root`). `g` in the deck goes through the three, for
-that browser.
+Without `click:`, the theme decides: `borderlands` shoots, `pixel` drops coins, `clean` and
+`welld` do nothing (a theme sets `--rsp-click` in its `:root`). `g` in the deck goes
+through them, for that browser.
 
 ## Characters
 
@@ -325,11 +328,18 @@ The look of a presentation is set in layers, each one loaded after the previous:
      lit brand gradient). It moves: brand-colour glows drift behind the slides, titles rise
      over a growing gradient line, frosted cards lift in one after the other, the cover's
      swoosh draws itself, and `h` shows D writing code at his laptop. Use `brand: welld.ch`
-     for the footer.
+     for the footer;
+   - `pixel`: an 8-bit platformer starring D. A sky in flat bands, pixel clouds, hills and a
+     strip of ground under the footer; Press Start 2P and Pixelify Sans; dark dialog boxes
+     with a white frame; D on the cover; module openers as "STAGE 03" screens. A click drops
+     a coin, `h` has D run in, jump, knock a coin and a heart out of a crate and wave, and
+     `w` turns it into night: moon, stars, bats, pumpkins, D in a witch hat. The art comes
+     from `scripts/pixel-scene.py`.
 
    A presentation can have its own: `theme: acme` loads `assets/themes/acme.css`. What `h`
    shows comes from `gif:` in `respawn.yaml`, or else from the theme's
-   `images/themes/<theme>/h.svg` (or `.gif`, `.webp`, `.png`). Copy
+   `images/themes/<theme>/h.svg` (or `.gif`, `.webp`, `.png`), and at Halloween from
+   `h-halloween.svg` next to it when there is one. Copy
    [`assets/themes/clean.css`](assets/themes/clean.css) to start one; a theme can live in
    its own repository and be copied into each presentation that uses it.
 3. **`assets/theme.css`** of the presentation, if it exists: small changes to the theme.

@@ -992,12 +992,14 @@ if (!OFF) {
 //   spinner  Claude Code's spinner line where you clicked ("✻ Flibbertigibbeting…"), its
 //            glyph turning and a shimmer running over the verb; hover it for the verb's
 //            definition when the presentation has assets/media/spinner-verbs.json;
+//   coin     an 8-bit coin jumps out of the slide with a "+100" and a short chiptune; the
+//            score adds up in a corner (a candy at Halloween), and every 10 coins: 1UP;
 //   none     nothing.
 // "g" goes through them, for this browser.
 const NO_SHOOT = 'button, a, input, textarea, select, label, [contenteditable], .card.has-reveal, .reveal, '
     + '.tbl.reveal-rows, web-term, .term-dock, .sticky, .foot, .timer, .nexttoken, .ov, .clock-mini, '
-    + '.thumb-pop, .term-reopen, .mermaid, .code.scroll, .corner-gif, rsp-character, .spin-line';
-const CLICK_MODES = ['shoot', 'spinner', 'none'];
+    + '.thumb-pop, .term-reopen, .mermaid, .code.scroll, .corner-gif, rsp-character, .spin-line, .coin-hud';
+const CLICK_MODES = ['shoot', 'spinner', 'coin', 'none'];
 const clickMode = () => {
     const mine = store.get(`${NS}.click`, '');
     if (CLICK_MODES.includes(mine)) return mine;
@@ -1202,6 +1204,93 @@ const spawnSpinner = (layer, x, y) => {
     });
 };
 
+// ------------------------------------------------------------------ coins
+// An 8-bit coin (a wrapped candy at Halloween) jumps out where you clicked, spins, and leaves a
+// "+100"; the score in the corner counts every one of them, across slides, and each 10th coin is
+// a 1UP with one more heart. The jingle is an original arpeggio on a square wave, nothing sampled.
+const pixels = (rows, pal) => {
+    let d = '';
+    const by = {};
+    rows.forEach((row, y) => {
+        for (let x = 0; x < row.length;) {
+            const c = row[x];
+            let n = 1;
+            while (row[x + n] === c) n++;
+            if (pal[c]) (by[pal[c]] = by[pal[c]] || []).push(`M${x} ${y}h${n}v1h-${n}z`);
+            x += n;
+        }
+    });
+    Object.keys(by).forEach((c) => { d += `<path fill="${c}" d="${by[c].join('')}"/>`; });
+    return `<svg viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges" aria-hidden="true">${d}</svg>`;
+};
+const PX_COIN = pixels(['..KKKK..', '.KYYYYK.', 'KYYLYYOK', 'KYYLYYOK', 'KYYLYYOK', 'KYYLYYOK', '.KYYYOK.', '..KKKK..'],
+    { K: '#7a4a00', Y: '#ffd23f', L: '#fff6b0', O: '#e09a00' });
+const PX_CANDY = pixels(['K..KKKK..K.', 'KK.KOOOK.KK', 'KOKOWOOOKOK', 'KK.KOOOK.KK', 'K..KKKK..K.'],
+    { K: '#1b1630', O: '#ff7a1a', W: '#fff3e0' });
+const PX_HEART = pixels(['.KK.KK.', 'KRRKRRK', 'KRLRRRK', 'KRRRRRK', '.KRRRK.', '..KRK..', '...K...'],
+    { K: '#1b1630', R: '#ff3d6a', L: '#ffc2d1' });
+const COINS = `${NS}.coins`;
+const night = () => root.classList.contains('halloween');
+let chipCtx = null;
+const chiptune = (notes, wave = 'square', len = 0.06) => {
+    if (!soundOn()) return;
+    try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!chipCtx) chipCtx = new Ctx();
+        const ctx = chipCtx;
+        if (ctx.state !== 'running') ctx.resume();
+        let t = ctx.currentTime + 0.01;
+        notes.forEach((f, i) => {
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = wave;
+            o.frequency.setValueAtTime(f, t);
+            const d = i === notes.length - 1 ? len * 2.5 : len;
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.07, t + 0.005);
+            g.gain.setValueAtTime(0.07, t + d * 0.7);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+            o.connect(g).connect(ctx.destination);
+            o.start(t);
+            o.stop(t + d + 0.02);
+            t += len;
+        });
+    } catch { /* no audio */ }
+};
+let hud = null;
+const paintHud = (bump) => {
+    if (!top) return;
+    const n = Number(store.get(COINS, 0)) || 0;
+    if (!hud) {
+        hud = el('div', 'coin-hud', '');
+        hud.title = 'click to reset';
+        hud.addEventListener('click', (ev) => { ev.stopPropagation(); store.set(COINS, 0); paintHud(); });
+        top.appendChild(hud);
+    }
+    hud.innerHTML = `<span class="ch-ico">${night() ? PX_CANDY : PX_COIN}</span><b>×${String(n % 100).padStart(2, '0')}</b>`
+        + `<span class="ch-score">${String(n * 100).padStart(6, '0')}</span>`
+        + `<span class="ch-ico">${PX_HEART}</span><b>×${3 + Math.floor(n / 10)}</b>`;
+    if (bump) { hud.classList.remove('bump'); void hud.offsetWidth; hud.classList.add('bump'); }
+};
+const spawnCoin = (layer, x, y) => {
+    const n = (Number(store.get(COINS, 0)) || 0) + 1;
+    store.set(COINS, n);
+    const place = (node) => { node.style.left = `${x}%`; node.style.top = `${y}%`; layer.appendChild(node); return node; };
+    const coin = place(el('div', 'px-coin', night() ? PX_CANDY : PX_COIN));
+    const pts = place(el('div', 'px-pts', '+100'));
+    setTimeout(() => coin.remove(), 900);
+    setTimeout(() => pts.remove(), 1100);
+    const up = n % 10 === 0;
+    if (up) {
+        const one = place(el('div', 'px-pts px-1up', `${PX_HEART}1UP`));
+        setTimeout(() => one.remove(), 1600);
+    }
+    paintHud(true);
+    if (night()) chiptune(up ? [523, 622, 740, 523, 466, 415] : [784, 740, 622], 'triangle', 0.07);
+    else chiptune(up ? [523, 659, 784, 1047, 1319, 1568] : [1047, 1319, 1568]);
+    while (layer.querySelectorAll('.px-coin').length > 12) layer.querySelector('.px-coin').remove();
+};
+
 if (top && !OFF) {
     const holes = el('div', 'holes');
     top.appendChild(holes);
@@ -1215,6 +1304,7 @@ if (top && !OFF) {
         const y = ((e.clientY - r.top) / r.height) * 100;
 
         if (mode === 'spinner') { spawnSpinner(holes, x, y); return; }
+        if (mode === 'coin') { spawnCoin(holes, x, y); return; }
         spawnHit(holes, x, y);
 
         if (!reduce) {
@@ -1227,9 +1317,12 @@ if (top && !OFF) {
     shortcuts.g = () => {
         const next = CLICK_MODES[(CLICK_MODES.indexOf(clickMode()) + 1) % CLICK_MODES.length];
         store.set(`${NS}.click`, next);
-        toast({ shoot: '<span class="ms">my_location</span> CLICK: SHOOTING', spinner: '<span class="ms">auto_awesome</span> CLICK: SPINNER', none: '<span class="ms">block</span> CLICK: NOTHING' }[next]);
+        toast({ shoot: '<span class="ms">my_location</span> CLICK: SHOOTING', spinner: '<span class="ms">auto_awesome</span> CLICK: SPINNER', coin: '<span class="ms">paid</span> CLICK: COINS', none: '<span class="ms">block</span> CLICK: NOTHING' }[next]);
         holes.innerHTML = '';
+        if (hud) hud.hidden = next !== 'coin';
+        if (next === 'coin') { if (hud) hud.hidden = false; paintHud(); }
     };
+    if (clickMode() === 'coin' && !THUMB) paintHud();
     window.addEventListener('keydown', (ev) => {   // esc to interrupt, as promised
         if (ev.key === 'Escape') holes.querySelectorAll('.spin-line').forEach((l) => l.remove());
     });
@@ -1240,6 +1333,7 @@ if (top && !OFF) {
 // stays a few seconds and slides out; "h" again sends it away early). Set it in
 // respawn.yaml (gif: media/whatever.gif, under the presentation's assets folder).
 const GIF = CFG.gif ? `/${CFG.gif.replace(/^\/+/, '')}` : '';
+const GIF_NIGHT = CFG.gifNight ? `/${CFG.gifNight.replace(/^\/+/, '')}` : '';
 if (top && !OFF) {
     let pop = null;
     let hideTimer = 0;
@@ -1267,7 +1361,8 @@ if (top && !OFF) {
         };
         img.onerror = () => toast('<span class="ms">image</span> SET gif: IN respawn.yaml');
         if (!GIF) { img.onerror(); return; }
-        img.src = `${GIF}?t=${Date.now()}`;  // restart the animation every time
+        const src = GIF_NIGHT && root.classList.contains('halloween') ? GIF_NIGHT : GIF;
+        img.src = `${src}?t=${Date.now()}`;  // restart the animation every time
     };
 }
 
@@ -2176,6 +2271,7 @@ const applyTheme = (name) => {
     const on = name === 'halloween';
     root.classList.toggle('halloween', on);
     if (!top) return;
+    if (typeof hud !== 'undefined' && hud) paintHud();
     let deco = top.querySelector('.hw-deco');
     if (on && !deco) { deco = el('div', 'hw-deco', HW_DECO); top.appendChild(deco); }
     if (!on && deco) deco.remove();

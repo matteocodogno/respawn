@@ -128,6 +128,11 @@ func TestTheme(t *testing.T) {
 	if h, _ := s.Page(1); !strings.Contains(h, `"gif":"images/themes/welld/h.svg"`) {
 		t.Fatalf("welld theme without its h gif")
 	}
+	s.proj.Config.Theme = "pixel"
+	s.pages = map[int]string{}
+	if h, _ := s.Page(1); !strings.Contains(h, `"gifNight":"images/themes/pixel/h-halloween.svg"`) {
+		t.Fatalf("pixel theme without its night h scene")
+	}
 	s.proj.Config.Theme = "nope"
 	if err := CheckTheme(s.proj.Config); err == nil || !strings.Contains(err.Error(), "clean") {
 		t.Fatalf("unknown theme: %v", err)

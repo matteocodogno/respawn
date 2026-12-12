@@ -1,0 +1,225 @@
+/* respawn theme "pixel": an 8-bit platformer, with the WellD "D" as its hero.
+
+   - A sky in flat bands, pixel clouds, low hills and a strip of ground under the footer
+     (images/themes/pixel/backdrop.svg, drawn by scripts/pixel-scene.py).
+   - Type: Press Start 2P for titles and labels, Pixelify Sans for running text (both SIL
+     Open Font License). Titles cast a hard, stepped shadow.
+   - Cards, tables and code are dark dialog boxes with a white frame, square corners.
+   - The cover has the D standing on the ground; module openers are "STAGE 03" screens in a
+     flat colour; the page counter in the footer reads STAGE 4/40.
+   - A click drops a coin (click: coin): +100, a chiptune, a score in the corner, 1UP every 10.
+   - "h": D runs in, jumps, knocks a coin and a heart out of a crate and waves.
+   - "w": night. A moon, stars, bats and pumpkins, D in a witch hat, candies for coins.
+
+   theme: pixel   in respawn.yaml. Original art and sounds, no sprite or tune from any game. */
+
+@font-face { font-family: 'Press Start 2P'; font-weight: 400; font-display: block; src: url('/fonts/press-start-2p-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Pixelify Sans'; font-weight: 400; font-display: block; src: url('/fonts/pixelify-sans-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Pixelify Sans'; font-weight: 700; font-display: block; src: url('/fonts/pixelify-sans-latin-700-normal.woff2') format('woff2'); }
+
+:root {
+    --rsp-click: coin;
+    --px-ink: #1b1630;
+    --px-box: rgba(31, 24, 71, .92);
+    --px-box-2: #2a2160;
+
+    --ink: #1b1630;
+    --night: #4ea6ee;
+    --panel: #1f1847;
+    --panel-raised: #2a2160;
+    --terminal: #120e2b;
+    --paper: #ffffff;
+    --paper-ink: #1b1630;
+    --text: #ffffff;
+    --muted: #dbe8ff;
+
+    --yellow: #ffd23f;
+    --magenta: #ff3d8b;
+    --red: #ff4d5e;
+    --pink: #ff8ac8;
+    --orange: #ff8a1f;
+    --purple: #a27bff;
+    --blue: #3f7fe8;
+    --cyan: #3fd4e0;
+    --green: #62d45a;
+
+    --glow-a: transparent;
+    --glow-b: transparent;
+    --halftone: transparent;
+    --strong: #ffd23f;
+    --code-bg: #120e2b;
+    --code-text: #f1eeff;
+    --code-comment: #8f86b8;
+    --stripe: #2a2160;
+    --card-muted: #181238;
+
+    --line: calc(var(--u) * .2);
+    --line-sm: calc(var(--u) * .14);
+    --radius: 0;
+    --shadow: calc(var(--u) * .45) calc(var(--u) * .45) 0 rgba(27, 22, 48, .55);
+    --shadow-sm: calc(var(--u) * .3) calc(var(--u) * .3) 0 rgba(27, 22, 48, .5);
+    --px-step: calc(var(--u) * .22);
+
+    --pixel: 'Press Start 2P', ui-monospace, monospace;
+    --display: 'Press Start 2P', ui-monospace, monospace;
+    --body: 'Pixelify Sans', 'Segoe UI', sans-serif;
+    --serif: 'Pixelify Sans', 'Segoe UI', sans-serif;
+    --marker: 'Press Start 2P', ui-monospace, monospace;
+    --mm-bg: #1f1847;
+
+    --accent: var(--yellow);
+}
+[data-accent="yellow"] { --accent: var(--yellow); }
+[data-accent="magenta"], [data-accent="pink"] { --accent: var(--magenta); }
+[data-accent="cyan"], [data-accent="blue"] { --accent: var(--cyan); }
+[data-accent="green"] { --accent: var(--green); }
+[data-accent="orange"], [data-accent="red"] { --accent: var(--orange); }
+[data-accent="purple"] { --accent: var(--purple); }
+
+/* ---------- the world: sky, clouds, hills, ground ---------- */
+#top { background: #4ea6ee url('/images/themes/pixel/backdrop.svg') center / 100% 100% no-repeat; image-rendering: pixelated; }
+#top::before, #top::after { display: none; }
+.beam, .lvlup, .scribble, .press, .sparks, .hw-deco { display: none !important; }
+#progression { height: calc(var(--u) * .3); background: repeating-linear-gradient(90deg, var(--yellow) 0 calc(var(--u) * .6), #e09a00 calc(var(--u) * .6) calc(var(--u) * .9)); opacity: 1; box-shadow: none; }
+
+/* ---------- type: pixel titles with a stepped shadow ---------- */
+.slide h1, .hero-title, .hero-sub, .slide.part h1, .slide.statement h1, .splash .sp-word,
+.catalog-head h2, .qa-head h2, .join-code, .poll-clock, .qp-card h2, .mission-num {
+    -webkit-text-stroke: 0;
+    transform: none;
+    letter-spacing: 0;
+    text-shadow: var(--px-step) var(--px-step) 0 var(--px-ink), calc(var(--px-step) * 2) calc(var(--px-step) * 2) 0 var(--px-ink);
+}
+.slide h1 { font: 400 calc(var(--u) * 2.6) / 1.35 var(--display); color: #fff; }
+.slide p, .slide li, .lead, .hero-tag, .card p, .card .txt, .callout, .tbl td, .reveal-note, .kv dd, .step p, .qp-explain {
+    font-family: var(--body);
+}
+.slide p, .slide li, .lead { text-shadow: calc(var(--u) * .12) calc(var(--u) * .12) 0 rgba(27, 22, 48, .7); }
+.card p, .card li, .card .txt, .tbl td, .callout { text-shadow: none; }
+.slide strong, .slide b { color: var(--strong); }
+.slide code { color: var(--yellow); }
+
+.kicker, .rarity {
+    transform: none;
+    font: 400 calc(var(--u) * .85) / 1 var(--pixel);
+    letter-spacing: .04em;
+    color: var(--px-ink);
+    background: var(--yellow);
+    border: 0;
+    border-radius: 0;
+    padding: calc(var(--u) * .55) calc(var(--u) * .8);
+    box-shadow: 0 0 0 var(--px-step) var(--px-ink), var(--px-step) var(--px-step) 0 calc(var(--px-step)) var(--px-ink);
+}
+
+/* ---------- cover: the title, and D on the ground ---------- */
+.slide.cover { align-items: flex-start; justify-content: center; text-align: left; padding-left: calc(var(--u) * 6); }
+.slide.cover::after {
+    content: '';
+    position: absolute;
+    right: calc(var(--u) * 9);
+    bottom: 7.6%;
+    width: calc(var(--u) * 16.5);
+    height: calc(var(--u) * 15);
+    background: url('/images/themes/pixel/d.svg') center bottom / contain no-repeat;
+    image-rendering: pixelated;
+    animation: px-idle 1.2s steps(1, end) infinite;
+}
+html.halloween .slide.cover::after { background-image: url('/images/themes/pixel/d-night.svg'); height: calc(var(--u) * 19.5); }
+.slide.cover::before { display: none; }
+.slide.cover .wrap { position: relative; max-width: calc(var(--u) * 54); display: flex; flex-direction: column; align-items: flex-start; }
+.slide.cover .wrap > br { display: none; }
+.hero-title { font: 400 calc(var(--u) * 4.4) / 1.3 var(--display); color: #fff; }
+.hero-title span { animation: none !important; }
+.hero-sub {
+    order: -1;
+    margin: 0 0 calc(var(--u) * 2);
+    font: 400 calc(var(--u) * .95) / 1 var(--pixel);
+    color: var(--px-ink);
+    background: var(--yellow);
+    text-shadow: none;
+    border: 0;
+    border-radius: 0;
+    padding: calc(var(--u) * .6) calc(var(--u) * .9);
+    box-shadow: 0 0 0 var(--px-step) var(--px-ink);
+}
+.hero-tag { margin: calc(var(--u) * 2.4) 0 0; font-size: calc(var(--u) * 2); color: #fff; opacity: 1; text-shadow: calc(var(--u) * .15) calc(var(--u) * .15) 0 var(--px-ink); }
+@keyframes px-idle { 50% { transform: translateY(calc(var(--u) * -.25)); } }
+
+/* ---------- module openers: STAGE screens ---------- */
+.slide.module {
+    background:
+        repeating-conic-gradient(rgba(0, 0, 0, .06) 0 25%, transparent 0 50%) 0 0 / calc(var(--u) * 2.4) calc(var(--u) * 2.4),
+        var(--accent);
+}
+.slide.module::before, .slide.module::after { display: none; }
+.mission-num { font: 400 calc(var(--u) * 6) / 1 var(--display); color: #fff; }
+.mission-num::before { content: 'STAGE '; font-size: .5em; vertical-align: middle; }
+.slide.module h1 { font-size: calc(var(--u) * 3.4); color: #fff; }
+.slide.module .lead { color: #fff; }
+.slide.module .rarity { background: #fff; }
+.slide.module .foot, .slide.module .foot .brand, .slide.module .foot .lv { color: #fff; }
+.slide.statement h1, .slide.part h1 { color: #fff; }
+
+/* ---------- footer, on the ground ---------- */
+.foot { font: 400 calc(var(--u) * .75) / 1 var(--pixel); letter-spacing: 0; color: #fff; text-shadow: calc(var(--u) * .12) calc(var(--u) * .12) 0 var(--px-ink); }
+.foot .brand, .foot .brand .trk { color: #fff; background: none; border: 0; font-style: normal; }
+.foot .brand .trk::before { content: '·'; margin: 0 calc(var(--u) * .6); }
+.foot .xp { height: calc(var(--u) * .5); border: 0; transform: none; border-radius: 0; background: rgba(27, 22, 48, .55); box-shadow: 0 0 0 calc(var(--u) * .12) var(--px-ink); }
+.foot .xp b { background: var(--yellow); }
+.foot .lv { -webkit-text-stroke: 0; color: #fff; }
+.foot .lv-k { display: none; }
+.foot .lv::before { content: 'STAGE '; }
+
+/* ---------- dialog boxes: cards, tables, code, callouts ---------- */
+.card, table.tbl, .code, .cmd, .prompt, .callout, .node, .reveal-note, .tile, .stat, .quiz-opts li, .qb-card, .qb-rows li {
+    border-radius: 0;
+    border: var(--line-sm) solid #fff;
+    background: var(--px-box);
+    box-shadow: 0 0 0 var(--px-step) var(--px-ink), var(--shadow);
+}
+.card h3 { font: 400 calc(var(--u) * 1.15) / 1.4 var(--display); color: var(--yellow); }
+.card .tile { border-radius: 0; background: var(--yellow); border: 0; box-shadow: 0 0 0 calc(var(--u) * .12) var(--px-ink); }
+.card .tile .ms { color: var(--px-ink); }
+.card .lbl, .card .label, .tbl th { font-family: var(--pixel); font-size: calc(var(--u) * .7); letter-spacing: 0; }
+.card.hl { border-color: var(--yellow); }
+.card::before { display: none; }
+.tbl th { background: var(--px-box-2); color: var(--yellow); border-bottom: var(--line-sm) solid #fff; }
+.callout { border-left-width: calc(var(--u) * .5); border-left-color: var(--accent); }
+.stat .big { font-family: var(--display); color: var(--yellow); }
+.mermaid { background: var(--px-box); }
+
+.timer, .live-chip, .poll-tag, .ex-tag, .join-tag, .hold-chip, .qb-tag, .qp-tag, .btn, .reveal-btn {
+    transform: none;
+    border-radius: 0;
+    font-family: var(--pixel);
+}
+.qp-card, .help-card, .export-card, .poll-compose, .ask-card, .clock-card, .qa-note {
+    transform: none;
+    border-radius: 0;
+}
+.corner-gif { transform: none !important; border-radius: 0; border: calc(var(--u) * .3) solid #fff; box-shadow: 0 0 0 calc(var(--u) * .3) var(--px-ink), var(--shadow); }
+.corner-gif img { image-rendering: pixelated; }
+
+/* entrances: in steps, like sprites */
+@keyframes slam { 0% { opacity: 0; transform: translateY(calc(var(--u) * 1.2)); } 100% { opacity: 1; transform: none; } }
+@keyframes zoom-slam { 0% { opacity: 0; transform: scale(.9); } 100% { opacity: 1; transform: none; } }
+@keyframes stamp { 0% { opacity: 0; transform: scale(.9); } 100% { opacity: 1; transform: none; } }
+.anim [data-stagger] > *, .anim .slide .head h1, .anim .kicker { animation-timing-function: steps(4, end) !important; }
+
+/* ---------- night ("w"): moon, stars, bats, pumpkins ---------- */
+html.halloween {
+    --night: #1a1038;
+    --yellow: #ff9a1f;
+    --strong: #ffb347;
+    --accent: var(--orange);
+    --px-box: rgba(20, 12, 42, .92);
+    --px-box-2: #2a1858;
+    --muted: #d6c8f0;
+}
+html.halloween #top { background: #1a1038 url('/images/themes/pixel/backdrop-night.svg') center / 100% 100% no-repeat; }
+html.halloween .slide h1, html.halloween .hero-title { text-shadow: var(--px-step) var(--px-step) 0 #000, calc(var(--px-step) * 2) calc(var(--px-step) * 2) 0 #4a1a7a; }
+html.halloween .slide.module { --accent: #4a1a7a; }
+html.halloween .coin-hud { background: rgba(10, 6, 24, .7); }
+
+@media (prefers-reduced-motion: reduce) { .slide.cover::after { animation: none; } }
+html.print .slide.cover::after { animation: none; }

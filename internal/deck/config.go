@@ -62,7 +62,7 @@ type Config struct {
 	} `yaml:"cover"`
 
 	History []string          `yaml:"history"` // extra commands for the terminals' shell history
-	Click   string            `yaml:"click"`   // a click on a slide: shoot, spinner or none (default: the theme's)
+	Click   string            `yaml:"click"`   // a click on a slide: shoot, spinner, coin or none (default: the theme's)
 	Gif     string            `yaml:"gif"`     // "h": a gif that pops in from a corner (path under assets)
 	Strings map[string]string `yaml:"strings"` // runtime text overrides (see assets/js/respawn.js)
 	Tunnel  struct {
@@ -173,9 +173,9 @@ func ParseConfig(data []byte, dir string) (*Config, error) {
 		seen[d.Name] = true
 	}
 	switch c.Click {
-	case "", "shoot", "spinner", "none":
+	case "", "shoot", "spinner", "coin", "none":
 	default:
-		return nil, fmt.Errorf("%s: click: %q: shoot, spinner or none", ConfigFile, c.Click)
+		return nil, fmt.Errorf("%s: click: %q: shoot, spinner, coin or none", ConfigFile, c.Click)
 	}
 	return c, nil
 }
