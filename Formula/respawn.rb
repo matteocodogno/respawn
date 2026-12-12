@@ -2,28 +2,28 @@
 class Respawn < Formula
   desc "Comic-book slide decks as code, with live terminals and a follow-along audience"
   homepage "https://github.com/matteocodogno/respawn"
-  version "0.9.2"
+  version "0.9.3"
   license "Apache-2.0"
 
   on_macos do
     on_arm do
-      url "https://github.com/matteocodogno/respawn/releases/download/v0.9.2/respawn_0.9.2_darwin_arm64.tar.gz"
-      sha256 "ab20d3752b64db2adef4bd03336c70de278b8f5615049b7932b18b495c503068"
+      url "https://github.com/matteocodogno/respawn/releases/download/v0.9.3/respawn_0.9.3_darwin_arm64.tar.gz"
+      sha256 "4ed472c8ccd8b2b61bf7dd5af3a5c30423e20d8e2dc356ac7c63e112877fdb59"
     end
     on_intel do
-      url "https://github.com/matteocodogno/respawn/releases/download/v0.9.2/respawn_0.9.2_darwin_amd64.tar.gz"
-      sha256 "1cb9352727bba7e09f11a2fd9e2788b3ce8691a1e589cd4379d73cbc00f19cea"
+      url "https://github.com/matteocodogno/respawn/releases/download/v0.9.3/respawn_0.9.3_darwin_amd64.tar.gz"
+      sha256 "69e3782e2e0ea4687610349833c054aece64610b57389cd1d0de87de93419181"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/matteocodogno/respawn/releases/download/v0.9.2/respawn_0.9.2_linux_arm64.tar.gz"
-      sha256 "8222b2d88c07b0a245fb91aa268fd1da7ab921cb90774f71bd512eae53563345"
+      url "https://github.com/matteocodogno/respawn/releases/download/v0.9.3/respawn_0.9.3_linux_arm64.tar.gz"
+      sha256 "a99a8a5ba0c5197f4c4366a35976f667aeca01c7def1ca9c5a0a8960e0c136e1"
     end
     on_intel do
-      url "https://github.com/matteocodogno/respawn/releases/download/v0.9.2/respawn_0.9.2_linux_amd64.tar.gz"
-      sha256 "f27d811c0f174e4b023d93db2aec8d918076a1d92e018b5744dba689ab11e791"
+      url "https://github.com/matteocodogno/respawn/releases/download/v0.9.3/respawn_0.9.3_linux_amd64.tar.gz"
+      sha256 "87aef81bc08a32908797c11dfa6880d63b96aad97e6bd1b96b122c09dab55daa"
     end
   end
 
