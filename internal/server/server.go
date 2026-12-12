@@ -172,7 +172,7 @@ func (s *Server) runtimeConfig(p *deck.Project, b *deck.Built) map[string]any {
 		strs = map[string]string{}
 	}
 	return map[string]any{
-		"ns": cfg.Namespace, "lang": cfg.Lang, "gif": s.gif(cfg), "gifNight": s.gifNight(cfg), "click": cfg.Click, "strings": strs,
+		"ns": cfg.Namespace, "lang": cfg.Lang, "gif": s.gif(cfg), "gifEditions": s.gifEditions(cfg), "click": cfg.Click, "strings": strs,
 		"brand": cfg.Brand, "title": cfg.Title, "deck": b.Deck.Name, "label": labels[b.Deck.Name], "labels": labels,
 	}
 }
@@ -332,8 +332,8 @@ func (s *Server) pdf(w http.ResponseWriter, r *http.Request) {
 		a, b = b, a
 	}
 	theme := ""
-	if q.Get("theme") == "halloween" {
-		theme = "halloween"
+	if IsEdition(q.Get("theme")) {
+		theme = q.Get("theme")
 	}
 	mode := pdf.ModeExact
 	if q.Get("mode") == pdf.ModeText {
@@ -496,21 +496,38 @@ func (s *Server) Quiz(id string) *deck.Quiz { _, b := s.current(); return b.Quiz
 func (s *Server) QuizRules() deck.QuizConfig { p, _ := s.current(); return p.Config.Quiz }
 
 // gif is what "h" shows: gif in respawn.yaml, else the theme's own (images/themes/<theme>/h.*).
-// gifNight is the theme's "h" scene for the Halloween edition (images/themes/<theme>/h-halloween.*),
-// when there is one and respawn.yaml does not set its own gif.
-func (s *Server) gifNight(cfg *deck.Config) string {
-	t := themeName(cfg)
-	if cfg.Gif != "" || t == "" {
-		return ""
-	}
-	for _, ext := range []string{"svg", "gif", "webp", "png"} {
-		name := "images/themes/" + t + "/h-halloween." + ext
-		if f, err := s.assets.Open(name); err == nil {
-			f.Close()
-			return name
+// Editions are the seasonal editions a deck can switch to: "w" Halloween, Shift+W Christmas.
+var Editions = []string{"halloween", "christmas"}
+
+// IsEdition tells whether name is one of the Editions.
+func IsEdition(name string) bool {
+	for _, e := range Editions {
+		if e == name {
+			return true
 		}
 	}
-	return ""
+	return false
+}
+
+// gifEditions maps each seasonal edition to the theme's "h" scene for it
+// (images/themes/<theme>/h-<edition>.*), when there is one and respawn.yaml does not set its own gif.
+func (s *Server) gifEditions(cfg *deck.Config) map[string]string {
+	out := map[string]string{}
+	t := themeName(cfg)
+	if cfg.Gif != "" || t == "" {
+		return out
+	}
+	for _, ed := range Editions {
+		for _, ext := range []string{"svg", "gif", "webp", "png"} {
+			name := "images/themes/" + t + "/h-" + ed + "." + ext
+			if f, err := s.assets.Open(name); err == nil {
+				f.Close()
+				out[ed] = name
+				break
+			}
+		}
+	}
+	return out
 }
 
 func (s *Server) gif(cfg *deck.Config) string {

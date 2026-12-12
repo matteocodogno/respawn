@@ -6,7 +6,9 @@ Writes, in assets/images/themes/pixel/:
   h.svg              the "h" scene: D runs in, jumps, knocks a coin and a heart out of a
                      crate, waves, and runs off;
   h-halloween.svg    the same scene at night: moon, bats, pumpkins, a candy for the coin;
-  backdrop.svg       the slide background (sky, clouds, hills, ground), backdrop-night.svg.
+  backdrop.svg       the slide background (sky, clouds, hills, ground), backdrop-night.svg;
+  h-christmas.svg    the scene in the snow: D in a Santa hat, a present for the crate;
+  d-xmas.svg, backdrop-xmas.svg   D and the background for Christmas.
 
 Every pixel is a <rect> (runs of a row merged), crisp at any size, animated with CSS
 steps() so it moves the way 8-bit sprites move. All of it original: no sprite, block,
@@ -94,7 +96,12 @@ HAT = [
     (6, "...KPPPPPPPPPPPPPPK..."),
 ]
 
-DAY = dict(K='#1b1630', W='#ffffff', S='#d6d0e6', E='#1b1630', H='#ffffff', P='#6a3fb5', B='#ff8a1f')
+SANTA = [
+    (0, "................KK...."), (1, "...............KTTK..."), (2, "...........KKKKKTTK..."),
+    (3, ".........KKRRRRRKKK..."), (4, "........KRRRRRRRK....."), (5, ".......KRRRRRRRRRK...."),
+    (6, "....KKKRRRRRRRRRRRKK.."), (7, "...KTTTTTTTTTTTTTTTTK."), (8, "...KTTTTTTTTTTTTTTTTK."),
+]
+DAY = dict(K='#1b1630', W='#ffffff', S='#d6d0e6', E='#1b1630', H='#ffffff', P='#6a3fb5', B='#ff8a1f', R='#e8303a', T='#f4efe6')
 
 
 def sprite(feet='stand', arms='stand', blink=False, hat=False):
@@ -109,7 +116,7 @@ def sprite(feet='stand', arms='stand', blink=False, hat=False):
             if ch != '.':
                 g[r][c] = ch
     if hat:
-        for r, s in HAT:
+        for r, s in (SANTA if hat == 'santa' else HAT):
             for c, ch in enumerate(s):
                 if ch != '.':
                     g[r][c] = ch
@@ -157,6 +164,43 @@ CRATE = [
 ]
 BAT = ["K.......K", "KK.KKK.KK", "KKKKRKRKKK"[:9], ".KKKKKKK.", "..K...K.."]
 PUMPKIN = ["....GG....", "..KKGKKK..", ".KOOKOOOK.", "KOYOOOYOOK", "KOOOKOOOOK", "KOYYYYYOOK", ".KOOOOOOK.", "..KKKKKK.."]
+PINE = [
+    ".....KK.....", "....KWWK....", "...KWGGWK...", "..KGGGGGGK..", "...KWWWWK...", "..KWGGGGWK..",
+    ".KGGGGGGGGK.", "..KWWWWWWK..", ".KWGGGGGGWK.", "KGGGGGGGGGGK", "KKKKKKKKKKKK", ".....BB.....",
+    ".....BB.....",
+]
+PINE_PAL = {'K': '#0e2a1e', 'G': '#1f8a4a', 'W': '#f4f8ff', 'B': '#6a4028'}
+GIFTBOX = [
+    "KKKKKKKKKKKKKK",
+    "KWWWWWNNWWWWWK",
+    "KOOOOONNOOOOOK",
+    "KOOOOONNOOOOOK",
+    "KNNNNNNNNNNNNK",
+    "KNNNNNNNNNNNNK",
+    "KOOOOONNOOOOOK",
+    "KOOOOONNOOOOOK",
+    "KOOOOONNOOOOOK",
+    "KOOOOONNOOOOOK",
+    "KOOOOONNOOOOOK",
+    "KOOOOONNOOOOOK",
+    "KOOOOONNOOOOOK",
+    "KKKKKKKKKKKKKK",
+]
+
+
+def snowfall(n=26, h=90):
+    """Pixel snow that falls in steps, each flake on its own loop."""
+    out, css = [], []
+    for i in range(n):
+        x = (i * 37 + 11) % 160
+        d = 6 + (i * 7) % 6
+        delay = -((i * 13) % 100) / 100 * d
+        out.append(f'<rect class="sn" x="{x}" y="-2" width="1" height="1" fill="#fff" style="animation-duration:{d}s;animation-delay:{delay:.2f}s"/>')
+    return '<g class="snow">' + ''.join(out) + '</g>'
+
+
+SNOW_CSS = ".sn{animation:sn 8s steps(46,end) infinite}@keyframes sn{0%{transform:translate(0,0)}25%{transform:translate(2px,23px)}50%{transform:translate(0,46px)}75%{transform:translate(2px,69px)}100%{transform:translate(0,92px)}}"
+
 FONT = {
     '+': [".....", "..X..", ".XXX.", "..X..", "....."],
     '0': ["XXX", "X.X", "X.X", "X.X", "XXX"], '1': [".X.", "XX.", ".X.", ".X.", "XXX"],
@@ -214,18 +258,25 @@ def ground(y0, grass, grass2, dirt, dirt2, line):
     return ''.join(out)
 
 
-def scene(night=False):
+def scene(night=False, xmas=False):
     pal = dict(DAY)
-    run = [sprite('runa', 'runa', hat=night), sprite('runb', 'runb', hat=night)]
-    jump = sprite('jump', 'jump', hat=night)
-    wave = [sprite('stand', 'wavea', hat=night), sprite('stand', 'waveb', hat=night)]
-    blink = sprite('stand', 'wavea', blink=True, hat=night)
+    hat = 'santa' if xmas else night
+    night = night and not xmas
+    run = [sprite('runa', 'runa', hat=hat), sprite('runb', 'runb', hat=hat)]
+    jump = sprite('jump', 'jump', hat=hat)
+    wave = [sprite('stand', 'wavea', hat=hat), sprite('stand', 'waveb', hat=hat)]
+    blink = sprite('stand', 'wavea', blink=True, hat=hat)
 
     if night:
         sky = ['#1a1038', '#24154a', '#30195c', '#3d1f68']
         cloud_c = ('#4a3380', '#3a2770')
         hills = ('#2a1a4f', '#20133f')
         grd = ('#4f8a3a', '#3a6e2b', '#4a2f2a', '#35201c', '#000')
+    elif xmas:
+        sky = ['#1d2f6b', '#26408a', '#3156a6', '#3f6cbd']
+        cloud_c = ('#c9d8f0', '#a9bde0')
+        hills = ('#eef5ff', '#c6d8f0')
+        grd = ('#ffffff', '#dbe8f8', '#8a5a3a', '#6a4028', '#000')
     else:
         sky = ['#5fb4f5', '#74c1f8', '#8ccdfa', '#a6dafb']
         cloud_c = ('#ffffff', '#cfe9fb')
@@ -247,11 +298,16 @@ def scene(night=False):
         bg.append(rects(PUMPKIN, {'K': '#1b1630', 'O': '#ff7a1a', 'Y': '#ffd84a', 'G': '#3f7a1c'}, 140, 66))
         for i, (x, y) in enumerate([(20, 30), (118, 40), (60, 12)]):
             bg.append(f'<g class="bat b{i}">{rects(BAT, {"K": "#0b0614", "R": "#ff9a1f"}, x, y)}</g>')
+    if xmas:
+        bg.append(rects(PINE, PINE_PAL, 6, 52) + rects(PINE, PINE_PAL, 132, 52) + rects(PINE, PINE_PAL, 146, 58))
+        bg.append(snowfall())
 
     crate_pal = {'K': '#1b1630', 'N': '#7a4a1c', 'W': '#e0a35a', 'O': '#c4823d'}
     if night:
         crate_pal = {'K': '#1b1630', 'N': '#3f2a5e', 'W': '#8a6bc0', 'O': '#6a4f99'}
-    crate = f'<g class="crate">{rects(CRATE, crate_pal, 73, 22)}</g>'
+    if xmas:
+        crate_pal = {'K': '#1b1630', 'N': '#ffd23f', 'W': '#ff5a5a', 'O': '#e8303a'}
+    crate = f'<g class="crate">{rects(GIFTBOX if xmas else CRATE, crate_pal, 73, 22)}</g>'
     if night:
         prize = rects(CANDY, {'K': '#1b1630', 'O': '#ff7a1a', 'W': '#fff3e0'}, 74, 14)
     else:
@@ -303,7 +359,7 @@ svg{shape-rendering:crispEdges}
 @keyframes drift{to{transform:translateX(16px)}}
 @keyframes bat{50%{transform:translateY(-2px)}}
 @keyframes tw{50%{opacity:.2}}
-"""
+""" + SNOW_CSS
     # D's path: the sprite is 22 wide, its feet at row 24; ground at y 74 -> sprite y 49
     frames = []
     for i in range(0, 31):            # 0 .. 3s: run from x -22 to x 69, a step every .1s
@@ -327,13 +383,18 @@ svg{shape-rendering:crispEdges}
             f'<style>{style}</style>{body}</svg>')
 
 
-def backdrop(night=False):
+def backdrop(night=False, xmas=False):
     """The slide background: sky in bands, clouds, low hills and a strip of ground."""
     if night:
         sky = ['#1a1038', '#21134a', '#2a1858', '#331d63', '#3b2270']
         cloud_c = ('#3d2a6e', '#33235f')
         hills = ('#2a1a4f', '#20133f')
         grd = ('#4f8a3a', '#3a6e2b', '#4a2f2a', '#35201c', '#000')
+    elif xmas:
+        sky = ['#1d2f6b', '#233a7e', '#2a4692', '#3255a6', '#3c64b6']
+        cloud_c = ('#b9cbea', '#9db3dc')
+        hills = ('#eef5ff', '#c6d8f0')
+        grd = ('#ffffff', '#dbe8f8', '#8a5a3a', '#6a4028', '#000')
     else:
         sky = ['#4ea6ee', '#5fb2f2', '#70bdf6', '#82c8f8', '#95d2fa']
         cloud_c = ('#ffffff', '#d4ecfc')
@@ -355,10 +416,13 @@ def backdrop(night=False):
                + '<path fill="' + g[3] + '" d="' + ''.join(f'M{c} 85h1v5h-1zM{c + 4} 87h1v1h-1z' for c in range(0, 160, 8)) + '"/>')
     if night:
         out.append(rects(PUMPKIN, {'K': '#1b1630', 'O': '#ff7a1a', 'Y': '#ffd84a', 'G': '#3f7a1c'}, 4, 75))
+    if xmas:
+        out.append(rects(PINE, PINE_PAL, 2, 71) + rects(PINE, PINE_PAL, 14, 74))
+        out.append(snowfall(34))
     style = ("svg{shape-rendering:crispEdges}.drift{animation:drift 40s steps(40,end) infinite alternate}"
              "@keyframes drift{to{transform:translateX(18px)}}.bat{animation:bat 1.2s steps(2,end) infinite}.b1{animation-delay:-.6s}"
              "@keyframes bat{50%{transform:translateY(-2px)}}.tw{animation:tw 1.6s steps(1,end) infinite}.t1{animation-delay:-.5s}"
-             ".t2{animation-delay:-1.1s}@keyframes tw{50%{opacity:.2}}")
+             ".t2{animation-delay:-1.1s}@keyframes tw{50%{opacity:.2}}" + SNOW_CSS)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90" preserveAspectRatio="none">'
             f'<style>{style}</style>{"".join(out)}</svg>')
 
@@ -374,7 +438,8 @@ def figure(hat=False):
 def main():
     os.makedirs(OUT, exist_ok=True)
     files = {'h.svg': scene(), 'h-halloween.svg': scene(night=True), 'd.svg': figure(), 'd-night.svg': figure(hat=True),
-             'backdrop.svg': backdrop(), 'backdrop-night.svg': backdrop(night=True)}
+             'backdrop.svg': backdrop(), 'backdrop-night.svg': backdrop(night=True),
+             'h-christmas.svg': scene(xmas=True), 'd-xmas.svg': figure(hat='santa'), 'backdrop-xmas.svg': backdrop(xmas=True)}
     for name, svg in files.items():
         with open(os.path.join(OUT, name), 'w') as f:
             f.write(svg + '\n')

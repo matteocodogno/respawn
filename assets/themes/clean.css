@@ -135,3 +135,41 @@ html.halloween #top {
 }
 html.halloween h1, html.halloween .slide h1 { text-shadow: none; }
 html.halloween .hw-deco { display: none; }
+
+/* Christmas (Shift+W): quiet too. A deep pine night, gold and a soft red, a thin string of
+   small lights along the top, an outlined star, light snow. */
+html.christmas {
+    --night: #0f1a17;
+    --panel: #16241f;
+    --panel-raised: #1e2f29;
+    --terminal: #0a1210;
+    --paper: #f4f8f6;
+    --paper-ink: #0f1a17;
+    --text: #e6efeb;
+    --muted: #9fb4ac;
+    --yellow: #f5c542;
+    --magenta: #e05a5a;
+    --cyan: #8fd4c4;
+    --orange: #f3934a;
+    --purple: #b8a6f0;
+    --green: #6fd08c;
+    --blue: #7fb0e8;
+    --red: #e05a5a;
+    --pink: #f0a0a8;
+    --stripe: #182822;
+    --halftone: transparent;
+    --glow-a: #17302a;
+    --glow-b: #2a1a1c;
+    --accent: var(--yellow);
+}
+html.christmas #top {
+    background:
+        url('/images/themes/clean/christmas.svg') center / cover no-repeat,
+        radial-gradient(70% 60% at 85% 0%, #17302a, transparent 70%),
+        radial-gradient(60% 50% at 0% 100%, #2a1a1c, transparent 70%),
+        var(--night);
+}
+html.christmas h1, html.christmas .slide h1 { text-shadow: none; }
+html.christmas .xm-lights, html.christmas .xm-tree, html.christmas .xm-gift { display: none; }
+html.christmas .xm-snow { opacity: .4; }
+html.christmas .xm-snow.s2 { opacity: .22; }

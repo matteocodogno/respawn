@@ -176,7 +176,7 @@ func cmdPDF(args []string) error {
 	from := f.Int("from", 0, "first slide")
 	to := f.Int("to", -1, "last slide (default: the last one)")
 	out := f.String("out", "", "output file (default: in ~/Downloads, named after the module)")
-	theme := f.String("theme", "", "halloween")
+	theme := f.String("theme", "", "a seasonal edition: halloween or christmas")
 	mode := f.String("mode", "exact", "exact: the slides as on screen (images); text: vector, selectable text")
 	d, err := parse(f, args)
 	if err != nil {
@@ -191,6 +191,9 @@ func cmdPDF(args []string) error {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	if *theme != "" && !server.IsEdition(*theme) {
+		return fmt.Errorf("--theme %q: %s", *theme, strings.Join(server.Editions, " or "))
+	}
 	data, name, err := s.ExportPDF(ctx, *from, *to, *theme, *mode)
 	if err != nil {
 		return err

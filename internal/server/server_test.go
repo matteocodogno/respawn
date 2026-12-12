@@ -130,8 +130,14 @@ func TestTheme(t *testing.T) {
 	}
 	s.proj.Config.Theme = "pixel"
 	s.pages = map[int]string{}
-	if h, _ := s.Page(1); !strings.Contains(h, `"gifNight":"images/themes/pixel/h-halloween.svg"`) {
+	if h, _ := s.Page(1); !strings.Contains(h, `"halloween":"images/themes/pixel/h-halloween.svg"`) {
 		t.Fatalf("pixel theme without its night h scene")
+	}
+	if h, _ := s.Page(1); !strings.Contains(h, `"christmas":"images/themes/pixel/h-christmas.svg"`) {
+		t.Fatalf("pixel theme without its Christmas h scene")
+	}
+	if !IsEdition("christmas") || IsEdition("easter") {
+		t.Fatalf("editions")
 	}
 	s.proj.Config.Theme = "nope"
 	if err := CheckTheme(s.proj.Config); err == nil || !strings.Contains(err.Error(), "clean") {

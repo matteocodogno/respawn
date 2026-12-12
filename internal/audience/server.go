@@ -617,14 +617,14 @@ func (s *Server) get(w http.ResponseWriter, r *http.Request) {
 		}
 		send(w, http.StatusNoContent, nil, "", true)
 		return
-	case "/__theme/set": // "w" in the deck: the Halloween edition, for the room too
+	case "/__theme/set": // "w" / Shift+W in the deck: the Halloween or Christmas edition, for the room too
 		if !only() {
 			return
 		}
 		st.mu.Lock()
 		st.Theme = ""
-		if q.Get("name") == "halloween" {
-			st.Theme = "halloween"
+		if n := q.Get("name"); n == "halloween" || n == "christmas" {
+			st.Theme = n
 		}
 		st.mu.Unlock()
 		send(w, http.StatusNoContent, nil, "", true)

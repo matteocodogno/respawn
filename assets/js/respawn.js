@@ -845,6 +845,7 @@ const help = el('div', 'ov help-ov', `
                 <dt>g</dt><dd>click: shooting / spinner / nothing</dd>
                 <dt>h</dt><dd>the gif of respawn.yaml</dd>
                 <dt>w</dt><dd>halloween edition on / off</dd>
+                <dt>W</dt><dd>christmas edition on / off (Shift+W)</dd>
             </dl></section>
         </div>
         <p>Click the progress bar to jump, hover it for a preview. Click a time badge to start a timer.</p>
@@ -1227,10 +1228,14 @@ const PX_COIN = pixels(['..KKKK..', '.KYYYYK.', 'KYYLYYOK', 'KYYLYYOK', 'KYYLYYO
     { K: '#7a4a00', Y: '#ffd23f', L: '#fff6b0', O: '#e09a00' });
 const PX_CANDY = pixels(['K..KKKK..K.', 'KK.KOOOK.KK', 'KOKOWOOOKOK', 'KK.KOOOK.KK', 'K..KKKK..K.'],
     { K: '#1b1630', O: '#ff7a1a', W: '#fff3e0' });
+const PX_GIFT = pixels(['.K..K..K.', 'KRK.KWK.K', '.KKKKKKK.', 'KGGGRGGGK', 'KGGGRGGGK', 'KRRRRRRRK', 'KGGGRGGGK', 'KGGGRGGGK', '.KKKKKKK.'],
+    { K: '#1b1630', G: '#2fb15a', R: '#e8303a', W: '#ffd23f' });
 const PX_HEART = pixels(['.KK.KK.', 'KRRKRRK', 'KRLRRRK', 'KRRRRRK', '.KRRRK.', '..KRK..', '...K...'],
     { K: '#1b1630', R: '#ff3d6a', L: '#ffc2d1' });
 const COINS = `${NS}.coins`;
 const night = () => root.classList.contains('halloween');
+const xmas = () => root.classList.contains('christmas');
+const coinIcon = () => (night() ? PX_CANDY : xmas() ? PX_GIFT : PX_COIN);
 let chipCtx = null;
 const chiptune = (notes, wave = 'square', len = 0.06) => {
     if (!soundOn()) return;
@@ -1267,7 +1272,7 @@ const paintHud = (bump) => {
         hud.addEventListener('click', (ev) => { ev.stopPropagation(); store.set(COINS, 0); paintHud(); });
         top.appendChild(hud);
     }
-    hud.innerHTML = `<span class="ch-ico">${night() ? PX_CANDY : PX_COIN}</span><b>×${String(n % 100).padStart(2, '0')}</b>`
+    hud.innerHTML = `<span class="ch-ico">${coinIcon()}</span><b>×${String(n % 100).padStart(2, '0')}</b>`
         + `<span class="ch-score">${String(n * 100).padStart(6, '0')}</span>`
         + `<span class="ch-ico">${PX_HEART}</span><b>×${3 + Math.floor(n / 10)}</b>`;
     if (bump) { hud.classList.remove('bump'); void hud.offsetWidth; hud.classList.add('bump'); }
@@ -1276,7 +1281,7 @@ const spawnCoin = (layer, x, y) => {
     const n = (Number(store.get(COINS, 0)) || 0) + 1;
     store.set(COINS, n);
     const place = (node) => { node.style.left = `${x}%`; node.style.top = `${y}%`; layer.appendChild(node); return node; };
-    const coin = place(el('div', 'px-coin', night() ? PX_CANDY : PX_COIN));
+    const coin = place(el('div', 'px-coin', coinIcon()));
     const pts = place(el('div', 'px-pts', '+100'));
     setTimeout(() => coin.remove(), 900);
     setTimeout(() => pts.remove(), 1100);
@@ -1287,6 +1292,7 @@ const spawnCoin = (layer, x, y) => {
     }
     paintHud(true);
     if (night()) chiptune(up ? [523, 622, 740, 523, 466, 415] : [784, 740, 622], 'triangle', 0.07);
+    else if (xmas()) chiptune(up ? [1568, 1319, 1568, 2093, 1760, 2093] : [2093, 1568, 2637], 'triangle', 0.06);
     else chiptune(up ? [523, 659, 784, 1047, 1319, 1568] : [1047, 1319, 1568]);
     while (layer.querySelectorAll('.px-coin').length > 12) layer.querySelector('.px-coin').remove();
 };
@@ -1333,7 +1339,7 @@ if (top && !OFF) {
 // stays a few seconds and slides out; "h" again sends it away early). Set it in
 // respawn.yaml (gif: media/whatever.gif, under the presentation's assets folder).
 const GIF = CFG.gif ? `/${CFG.gif.replace(/^\/+/, '')}` : '';
-const GIF_NIGHT = CFG.gifNight ? `/${CFG.gifNight.replace(/^\/+/, '')}` : '';
+const GIF_EDITIONS = CFG.gifEditions || {};
 if (top && !OFF) {
     let pop = null;
     let hideTimer = 0;
@@ -1361,7 +1367,8 @@ if (top && !OFF) {
         };
         img.onerror = () => toast('<span class="ms">image</span> SET gif: IN respawn.yaml');
         if (!GIF) { img.onerror(); return; }
-        const src = GIF_NIGHT && root.classList.contains('halloween') ? GIF_NIGHT : GIF;
+        const ed = ['halloween', 'christmas'].find((e) => root.classList.contains(e));
+        const src = ed && GIF_EDITIONS[ed] ? `/${GIF_EDITIONS[ed]}` : GIF;
         img.src = `${src}?t=${Date.now()}`;  // restart the animation every time
     };
 }
@@ -1622,7 +1629,7 @@ if (top && !OFF) {
         if (radio) radio.checked = true;
     } catch { /* private window */ }
     const go = exportOv.querySelector('.export-go');
-    const theme = () => (root.classList.contains('halloween') ? '&theme=halloween' : '');
+    const theme = () => { const ed = ['halloween', 'christmas'].find((e) => root.classList.contains(e)); return ed ? `&theme=${ed}` : ''; };
     exportOv.querySelector('.export-alt').addEventListener('click', () => {
         const [a, b] = range();
         window.open(`/media/print.html?from=${a}&to=${b}&deck=${TRACK}${theme()}`, '_blank');
@@ -2267,14 +2274,75 @@ ${[0, 1, 2, 3].map((i) => `<svg class="hw-bat b${i}" viewBox="0 0 64 28" aria-hi
   <path d="M24 60 Q 50 84 76 60 L 68 62 L 62 70 L 56 63 L 50 71 L 44 63 L 38 70 L 32 62 Z" fill="#ffe14d" stroke="#000" stroke-width="2.5" stroke-linejoin="round"/>
 </svg>`;
 
+
+// Christmas ("W", Shift+W): holly red, pine green and gold, a string of lights that blink,
+// a tree with its star and baubles, presents, and snow falling over everything. Themes keep
+// the snow and draw the rest their own way.
+const XM_BULBS = ['#ff3b3b', '#ffd23f', '#3ddc6a', '#5ab4ff', '#ff7ad9'];
+const XM_DECO = `
+<svg class="xm-lights" viewBox="0 0 1600 90" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M-10 18 Q 90 62 190 22 Q 290 62 390 22 Q 490 62 590 22 Q 690 62 790 22 Q 890 62 990 22 Q 1090 62 1190 22 Q 1290 62 1390 22 Q 1490 62 1610 18" fill="none" stroke="#000" stroke-width="5"/>
+  ${Array.from({ length: 16 }, (_, i) => {
+        const x = 40 + i * 100;
+        const y = 22 + 20 * Math.sin(((x - 190) / 200) * Math.PI) ** 2 + 12;
+        return `<g class="xb b${i % 3}"><rect x="${x - 6}" y="${y - 14}" width="12" height="9" fill="#2b2b2b" stroke="#000" stroke-width="3"/><ellipse cx="${x}" cy="${y + 8}" rx="11" ry="16" fill="${XM_BULBS[i % XM_BULBS.length]}" stroke="#000" stroke-width="4"/><ellipse cx="${x - 4}" cy="${y + 2}" rx="3" ry="5" fill="#fff" opacity=".7"/></g>`;
+    }).join('')}
+</svg>
+<svg class="xm-tree" viewBox="0 0 100 130" aria-hidden="true">
+  <rect x="42" y="104" width="16" height="20" fill="#7a4a1c" stroke="#000" stroke-width="3.5"/>
+  <g stroke="#000" stroke-width="3.5" stroke-linejoin="round">
+    <path d="M50 34 L 88 108 L 12 108 Z" fill="#1f9a45"/>
+    <path d="M50 22 L 80 78 L 20 78 Z" fill="#26b552"/>
+    <path d="M50 12 L 72 52 L 28 52 Z" fill="#2fca5e"/>
+  </g>
+  <path d="M30 70 Q 50 82 70 66 M24 96 Q 50 110 80 92" fill="none" stroke="#ffd23f" stroke-width="3"/>
+  <g stroke="#000" stroke-width="2.5"><circle cx="40" cy="60" r="5" fill="#ff3b3b"/><circle cx="62" cy="84" r="5" fill="#5ab4ff"/><circle cx="36" cy="94" r="5" fill="#ffd23f"/><circle cx="66" cy="100" r="4.5" fill="#ff7ad9"/></g>
+  <path d="M50 0 L 54 9 L 64 9 L 56 15 L 59 25 L 50 19 L 41 25 L 44 15 L 36 9 L 46 9 Z" fill="#ffd23f" stroke="#000" stroke-width="3" stroke-linejoin="round"/>
+</svg>
+<svg class="xm-gift" viewBox="0 0 70 60" aria-hidden="true">
+  <g stroke="#000" stroke-width="3.5" stroke-linejoin="round">
+    <rect x="6" y="22" width="58" height="34" fill="#e8303a"/><rect x="2" y="12" width="66" height="12" fill="#ff4d4d"/>
+    <rect x="30" y="12" width="10" height="44" fill="#ffd23f"/>
+    <path d="M35 12 C 22 -2 10 6 20 12 Z M35 12 C 48 -2 60 6 50 12 Z" fill="#ffd23f"/>
+  </g>
+</svg>
+<div class="xm-snow s1"></div><div class="xm-snow s2"></div>`;
+// sleigh bells, for the switch: an original synth, nothing sampled
+const bells = () => {
+    if (!soundOn()) return;
+    try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const t0 = ctx.currentTime + 0.02;
+        [1568, 2093, 2637, 2093, 3136].forEach((f, i) => {
+            const t = t0 + i * 0.11;
+            [1, 2.76, 5.4].forEach((m, k) => {
+                const o = ctx.createOscillator();
+                const g = ctx.createGain();
+                o.type = 'sine';
+                o.frequency.value = f * m;
+                g.gain.setValueAtTime(0.0001, t);
+                g.gain.exponentialRampToValueAtTime(0.09 / (k + 1), t + 0.005);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7 / (k + 1));
+                o.connect(g).connect(ctx.destination);
+                o.start(t);
+                o.stop(t + 0.8);
+            });
+        });
+    } catch { /* no audio */ }
+};
 const applyTheme = (name) => {
     const on = name === 'halloween';
+    const xm = name === 'christmas';
     root.classList.toggle('halloween', on);
+    root.classList.toggle('christmas', xm);
     if (!top) return;
     if (typeof hud !== 'undefined' && hud) paintHud();
     let deco = top.querySelector('.hw-deco');
     if (on && !deco) { deco = el('div', 'hw-deco', HW_DECO); top.appendChild(deco); }
     if (!on && deco) deco.remove();
+    let xdeco = top.querySelector('.xm-deco');
+    if (xm && !xdeco) { xdeco = el('div', 'xm-deco', XM_DECO); top.appendChild(xdeco); }
+    if (!xm && xdeco) xdeco.remove();
 };
 // A theremin glide, for the switch: an original synth, nothing sampled.
 const spooky = () => {
@@ -2308,13 +2376,16 @@ const shareTheme = (name) => fetch(`http://localhost:${AUDIENCE_PORT}/__theme/se
 if (!AUD) applyTheme(params.has('theme') ? params.get('theme') : store.get(THEME, ''));
 if (!AUD && !OFF && top) {
     shareTheme(store.get(THEME, ''));
-    shortcuts.w = () => {
-        const next = store.get(THEME, '') === 'halloween' ? '' : 'halloween';
+    const edition = (name) => () => {
+        const next = store.get(THEME, '') === name ? '' : name;
         store.set(THEME, next);
         applyTheme(next);
         shareTheme(next);
-        if (next) spooky();
+        if (next === 'halloween') spooky();
+        if (next === 'christmas') bells();
     };
+    shortcuts.w = edition('halloween');
+    shortcuts.W = edition('christmas');
 }
 // The audience copy follows the presenter's theme (from /__live, see the audience section).
 window.RESPAWN_THEME = applyTheme;

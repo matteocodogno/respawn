@@ -1742,6 +1742,76 @@ html.thumb .hw-bat, html.print .hw-bat { display: none; }
 html.thumb .hw-spider, html.print .hw-spider { animation: none; }
 @media (prefers-reduced-motion: reduce) { .hw-bat { display: none; } .hw-spider { animation: none; } }
 
+/* ---------- Christmas edition (Shift+W) ----------
+   Same comic ink; holly red, pine green and gold on a winter night, a string of lights that
+   blink along the top, a tree with its star, a present, and snow falling over the slides. */
+html.christmas {
+    --night: #0b1a16;
+    --panel: #0f241d;
+    --panel-raised: #163329;
+    --terminal: #06110d;
+    --paper: #fff8ec;
+    --paper-ink: #10201a;
+    --yellow: #ffd23f;
+    --magenta: #ff3b4e;
+    --cyan: #9fe6ff;
+    --orange: #ff7a3d;
+    --purple: #ff6fae;
+    --green: #3ddc6a;
+    --blue: #5ab4ff;
+    --red: #ff3b3b;
+    --pink: #ff8fb8;
+    --text: #f1f7f3;
+    --muted: #b7cdc2;
+    --stripe: #12291f;
+    --halftone: rgba(255, 255, 255, .08);
+}
+html.christmas #top {
+    background:
+        radial-gradient(calc(var(--u) * 46) calc(var(--u) * 34) at 92% 4%, #5a0f1a 0%, transparent 62%),
+        radial-gradient(calc(var(--u) * 70) calc(var(--u) * 40) at -12% 108%, #0f4a2a 0%, transparent 62%),
+        var(--night);
+}
+html.christmas #top::before {
+    background-image: radial-gradient(rgba(255, 255, 255, .08) calc(var(--u) * .09), transparent calc(var(--u) * .11));
+}
+html.christmas h1 { text-shadow: calc(var(--u) * .3) calc(var(--u) * .3) 0 #8a1020; }
+
+.xm-deco { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.xm-deco svg { position: absolute; display: block; }
+.xm-lights { left: 0; top: calc(var(--u) * -.6); width: 100%; height: calc(var(--u) * 4.2); }
+.xm-lights .xb { animation: xm-blink 1.6s steps(1, end) infinite; }
+.xm-lights .xb.b1 { animation-delay: -.53s; }
+.xm-lights .xb.b2 { animation-delay: -1.07s; }
+.xm-tree {
+    width: calc(var(--u) * 4.6); left: calc(var(--u) * .7); bottom: calc(var(--u) * .4);
+    filter: drop-shadow(calc(var(--u) * .35) calc(var(--u) * .35) 0 var(--ink));
+}
+.xm-gift {
+    width: calc(var(--u) * 2.8); left: calc(var(--u) * 5); bottom: calc(var(--u) * .5);
+    transform: rotate(5deg); filter: drop-shadow(calc(var(--u) * .3) calc(var(--u) * .3) 0 var(--ink));
+}
+.xm-snow {
+    position: absolute; inset: 0;
+    background-image:
+        radial-gradient(circle, rgba(255, 255, 255, .9) 0 calc(var(--u) * .14), transparent calc(var(--u) * .16)),
+        radial-gradient(circle, rgba(255, 255, 255, .7) 0 calc(var(--u) * .1), transparent calc(var(--u) * .12));
+    background-size: calc(var(--u) * 9) calc(var(--u) * 7), calc(var(--u) * 6) calc(var(--u) * 5);
+    background-position: 0 0, calc(var(--u) * 3) calc(var(--u) * 2);
+    animation: xm-fall1 24s linear infinite;
+}
+.xm-snow.s2 {
+    background-size: calc(var(--u) * 13) calc(var(--u) * 11), calc(var(--u) * 7.5) calc(var(--u) * 8);
+    background-position: calc(var(--u) * 5) 0, calc(var(--u) * 1) calc(var(--u) * 4);
+    opacity: .6; animation-name: xm-fall2; animation-duration: 40s;
+}
+@keyframes xm-fall1 { to { background-position: 0 calc(var(--u) * 70), calc(var(--u) * 3) calc(var(--u) * 52); } }
+@keyframes xm-fall2 { to { background-position: calc(var(--u) * 5) calc(var(--u) * 88), calc(var(--u) * 1) calc(var(--u) * 84); } }
+@keyframes xm-blink { 0% { opacity: 1; } 50% { opacity: .35; } }
+html.thumb .xm-snow, html.print .xm-snow { animation: none; }
+html.thumb .xm-lights .xb, html.print .xm-lights .xb { animation: none; }
+@media (prefers-reduced-motion: reduce) { .xm-snow, .xm-lights .xb { animation: none; } }
+
 /* Past polls, in the poll panel ("q"): kept until the presenter clears them. */
 .poll-past:empty { display: none; }
 .poll-past { border-top: var(--line-sm) solid var(--ink); padding-top: calc(var(--u) * .8); }

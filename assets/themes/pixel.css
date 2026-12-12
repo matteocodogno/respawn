@@ -223,3 +223,17 @@ html.halloween .coin-hud { background: rgba(10, 6, 24, .7); }
 
 @media (prefers-reduced-motion: reduce) { .slide.cover::after { animation: none; } }
 html.print .slide.cover::after { animation: none; }
+
+/* ---------- Christmas (Shift+W): a snowy level ---------- */
+html.christmas {
+    --night: #1d2f6b;
+    --strong: #ffd23f;
+    --accent: var(--red);
+    --px-box: rgba(18, 26, 64, .92);
+    --px-box-2: #233a7e;
+}
+html.christmas #top { background: #1d2f6b url('/images/themes/pixel/backdrop-xmas.svg') center / 100% 100% no-repeat; }
+html.christmas .xm-deco { display: none; }
+html.christmas .slide.cover::after { background-image: url('/images/themes/pixel/d-xmas.svg'); height: calc(var(--u) * 19.5); }
+html.christmas .slide h1, html.christmas .hero-title { text-shadow: var(--px-step) var(--px-step) 0 var(--px-ink), calc(var(--px-step) * 2) calc(var(--px-step) * 2) 0 #a8142a; }
+html.christmas .slide.module { --accent: #c8202f; }

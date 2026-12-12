@@ -546,3 +546,46 @@ html.halloween .slide.module {
 html.halloween .card.hl { box-shadow: inset 0 calc(var(--u) * .25) 0 var(--wd-pumpkin), var(--shadow-sm); }
 html.halloween .tbl th { border-bottom-color: var(--wd-pumpkin); }
 html.halloween .qb-tag, html.halloween .qp-tag, html.halloween .qp-card > button, html.halloween .qp-name button { background: var(--wd-pumpkin); }
+
+/* =====================================================================
+   Christmas (Shift+W): the brand's red is already the season's. The background turns from
+   the brand dark to a deep pine, a string of soft lights in the brand colours runs along the
+   top, a warm star glows, snow falls. "h" shows D coding in a Santa hat by a small tree.
+   ===================================================================== */
+html.christmas {
+    --night: #141218;
+    --panel: #1a1f22;
+    --panel-raised: #232a2c;
+    --terminal: #0e0d11;
+    --paper: #ffffff;
+    --paper-ink: #141218;
+    --text: #f4f2f6;
+    --muted: #a9b6b2;
+    --yellow: #ff5a7e;
+    --magenta: #E50339;
+    --red: #ff4d6a;
+    --pink: #ff8fb0;
+    --orange: #ffd36b;
+    --purple: #a47bf7;
+    --blue: #8f6bf3;
+    --cyan: #2cc7ba;
+    --green: #3dd6a3;
+    --stripe: #1d2427;
+    --halftone: rgba(255, 255, 255, .06);
+}
+html.christmas #top {
+    background:
+        url('/images/themes/welld/christmas.svg') center / cover no-repeat,
+        linear-gradient(180deg, #141218 0%, #141a1c 35%, #0f2a26 72%, #0c3a2f 100%);
+}
+html.christmas #top::before { background-image: radial-gradient(var(--halftone) calc(var(--u) * .08), transparent calc(var(--u) * .1)); }
+html.christmas h1, html.christmas .slide h1 { text-shadow: none; }
+html.christmas .xm-lights, html.christmas .xm-tree, html.christmas .xm-gift { display: none; }
+html.christmas .xm-snow { opacity: .55; }
+html.christmas .xm-snow.s2 { opacity: .3; }
+html.christmas .sparks {
+    background:
+        radial-gradient(closest-side, rgba(229, 3, 57, .38), transparent) 78% 82% / 58% 62% no-repeat,
+        radial-gradient(closest-side, rgba(3, 165, 154, .3), transparent) 12% 18% / 52% 58% no-repeat,
+        radial-gradient(closest-side, rgba(255, 211, 107, .14), transparent) 92% 6% / 38% 42% no-repeat;
+}
