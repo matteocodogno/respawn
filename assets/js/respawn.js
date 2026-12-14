@@ -156,6 +156,38 @@ window.addEventListener('keydown', (e) => {
     }
 }, true);
 
+// ------------------------------------------------------------------ remote
+// The presenter view ("s") is a remote: it sends the deck's keys pressed there, and clicks on
+// its current slide, to the presentation window. They run here as if typed or clicked here,
+// so the presenter stays on their own screen and the room sees the effect. In full screen
+// only the slide in the stage answers, not the stage around it.
+if (!OFF) {
+    const remote = new BroadcastChannel('respawn_remote');
+    remote.onmessage = (e) => {
+        const d = e.data || {};
+        if (window.__rspStage) return;
+        if (d.type === 'key' && typeof d.key === 'string') {
+            const a = document.activeElement;
+            if (a && a !== document.body && typing(a, d.key)) a.blur();
+            document.body.dispatchEvent(new KeyboardEvent('keydown', { key: d.key, shiftKey: !!d.shift, bubbles: true, cancelable: true }));
+        }
+        if (d.type === 'click' && Number.isFinite(d.x) && Number.isFinite(d.y)) {
+            const stage = document.getElementById('top') || document.documentElement;
+            const r = stage.getBoundingClientRect();
+            const cx = r.left + d.x * r.width;
+            const cy = r.top + d.y * r.height;
+            const t = document.elementFromPoint(cx, cy);
+            if (!t) return;
+            const opts = { clientX: cx, clientY: cy, bubbles: true, cancelable: true, button: 0, view: window };
+            t.dispatchEvent(new PointerEvent('pointerdown', opts));
+            t.dispatchEvent(new MouseEvent('mousedown', opts));
+            t.dispatchEvent(new PointerEvent('pointerup', opts));
+            t.dispatchEvent(new MouseEvent('mouseup', opts));
+            t.dispatchEvent(new MouseEvent('click', opts));
+        }
+    };
+}
+
 // ------------------------------------------------------------------ full screen
 // Shift+F: the whole screen, without the browser around it. Each slide is its own page, and
 // a browser leaves full screen when the page changes; so the page that goes full screen

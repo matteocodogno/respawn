@@ -18,8 +18,13 @@ review them, diff them and ship them like code.
 - **Live terminals** on lab slides, in the presentation's workspace, with the slide's commands
   already in the shell history.
 - **Presenter tools**: speaker notes window with previous and next slide, search, timers,
-  coffee and lunch breaks, sticky notes, sound effects, a Halloween edition, PDF export
-  (16:9, one slide per page, no margins, no print dialog).
+  coffee and lunch breaks, sticky notes, sound effects, Halloween and Christmas editions, PDF
+  export (16:9, one slide per page, no margins, no print dialog).
+- **The notes window is a remote**: with the deck full screen on the projector and the notes
+  on your screen, the deck's keys pressed in the notes, and clicks on its current slide (a
+  shot, a spinner, a coin, a button), happen on the projector. Arrows, space, `a` and `s`
+  stay the notes' own; Shift+F still needs the projector's window (browsers want a real
+  click or key there to go full screen).
 - **The room**: `--audience` serves a read-only copy of the deck on your network. People join
   with a session code (or a QR code), follow your slide, answer polls, send questions, see
   breaks and exercises. They never get ahead of you, never see notes or terminals.
